@@ -409,7 +409,7 @@ export function Gallery() {
             <Phone>
               <AppHeader
                 eyebrow="Tue 3/18 · Niharika, Sixth"
-                title="MEET AT 11:00 AM"
+                title="Meet at 11:00 AM"
                 stacked
                 titleSize="md"
                 onBack={() => {}}
@@ -417,7 +417,7 @@ export function Gallery() {
               />
             </Phone>
             <Phone>
-              <AppHeader eyebrow="UCSD" title="FROM CAMPUS" stacked userName="Niharika" />
+              <AppHeader eyebrow="UCSD" title="From Campus" stacked userName="Niharika" />
             </Phone>
           </Section>
 

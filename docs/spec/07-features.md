@@ -25,9 +25,9 @@ Each feature lists behaviour, states, and acceptance criteria (AC). "Empty / loa
 - **AC:** a signed-in user can't reach `(app)` routes until onboarded (guests can, read-only); onboarding can't finish without a valid phone. **Decided 2026-12-02:** no share switch (numbers always reach co-riders in an active ride, never anyone else; `always_share_phone` migration) and rider tags (Networking / FlyPal) are removed from the app for now (the `intent` columns stay, unused).
 
 ### 9.4 Rides list (03)
-- Header (stacked): "UCSD" top left, sitting right on top of the title like "YOUR RIDES" / "Chats"; theme button and avatar on the right; title "FROM CAMPUS" / "TO CAMPUS" at title-xl, one line, full width.
+- Header (stacked): "UCSD" top left, sitting right on top of the title like "YOUR RIDES" / "Chats"; theme button and avatar on the right; title "From Campus" / "To Campus" at title-xl, one line, full width.
 - SegmentedControl: "To airport" (plane-depart) / "To campus" (plane-land); selection persists across sessions.
-- RideCard: label `Tue 3/18 · Meet at` over `11:00 AM` (the meet time, not a flight time), AvatarStack, `3 of 4 seats open` (seats left) or `Full` (go tag). Rides I'm in use `highlight`. Sorted soonest first; rides that departed > 15 min ago hidden.
+- RideCard: label `Meet at` over `11:00 AM` (no date: the day header above says it) (the meet time, not a flight time), AvatarStack, `3 of 4 seats open` (seats left) or `Full` (go tag). Rides I'm in use `highlight`. Sorted soonest first; rides that departed > 15 min ago hidden.
 - Sticky day separators **[DECIDE]** (helpful once there are many rides).
 - FAB "Post a ride" → sheet. Pull to refresh, infinite scroll.
 - Empty: ContentCard "No rides yet for this direction" + "Post a ride".
@@ -42,7 +42,7 @@ Each feature lists behaviour, states, and acceptance criteria (AC). "Empty / loa
 - **AC:** can't post a time in the past; poster is automatically the host and counted in seats; double-tap doesn't create two rides (disable while pending + idempotent client request id; **decided Phase 3:** both).
 
 ### 9.6 Ride detail (05)
-- Header eyebrow `Tue 3/18 · Niharika, Sixth`, title `Meet at 11:00 AM` (up to two lines), back button.
+- Header eyebrow `Tue 3/18 · Niharika, Sixth`, title `Meet at 11:00 AM` (stacked header, one line), back button.
 - Timeline (derived in `features/rides/rides.logic.ts`), drawn as a free-standing line with dots and labels underneath (filled = done, ringed = now, hollow = to come); nothing about it looks tappable. **Decided 2026-12-03: 3 steps** (Posted, Matching, Meet; the app can't know when a ride arrives):
   - **Posted**: done always.
   - **Matching**: current while seats_taken < 2; done once ≥ 2.

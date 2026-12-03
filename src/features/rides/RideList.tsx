@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { ActivityIndicator, RefreshControl, SectionList, Text, View } from 'react-native';
 
-import { formatRideDate, formatRideTime } from '@/lib/dates';
+import { formatRideTime } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import { useThemeColors } from '@/theme/useThemeMode';
 import { Button, ContentCard, EmptyState, RideCard } from '@/ui';
@@ -71,8 +71,9 @@ export function RideList({ direction, onPostRide, bottomInset }: Props) {
       renderItem={({ item }) => (
         <View className="px-space-4 pb-space-3">
           <RideCard
-            // The time is when riders meet, not a flight time (§9.4).
-            date={`${formatRideDate(item.departAt)} · Meet at`}
+            // No date: the card already sits under its day's header. "Meet at" says the time is
+            // when riders meet, not a flight time (§9.4).
+            date="Meet at"
             time={formatRideTime(item.departAt)}
             seatsTaken={item.seatsTaken}
             seatsMax={item.seatsMax}

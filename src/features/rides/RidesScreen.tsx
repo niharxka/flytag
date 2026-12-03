@@ -43,7 +43,7 @@ export function RidesScreen() {
         <AppHeader
           // The direction is what changes when you flip the toggle, so it's the big word.
           eyebrow="UCSD"
-          title={direction === 'to_airport' ? 'FROM CAMPUS' : 'TO CAMPUS'}
+          title={direction === 'to_airport' ? 'From Campus' : 'To Campus'}
           stacked
           trailing={
             <View className="flex-row items-center gap-space-2">

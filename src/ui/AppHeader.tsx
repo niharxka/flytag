@@ -19,13 +19,13 @@ type Props = {
   inset?: boolean;
   /**
    * Buttons on a row of their own, with the title underneath at full width. For long titles
-   * ("FROM CAMPUS", "MEET AT 11:45 AM"): beside the buttons there's only ~230 px, so they'd be
+   * ("From Campus", "Meet at 11:45 AM"): beside the buttons there's only ~230 px, so they'd be
    * cut off or squeezed; full width fits them on one line.
    */
   stacked?: boolean;
   /**
-   * Stacked headers only. 'xl' (title-xl, 44 px) fits ~340 px of text: "FROM CAMPUS". Use
-   * 'md' (title, 28 px) for longer titles like "MEET AT 11:45 AM" (~400 px at xl).
+   * Stacked headers only. 'xl' (title-xl, 44 px) fits ~340 px of text: "From Campus" is 295. Use
+   * 'md' (title, 28 px) for longer titles like "Meet at 11:45 AM".
    */
   titleSize?: 'xl' | 'md';
 };
