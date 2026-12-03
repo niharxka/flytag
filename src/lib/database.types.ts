@@ -91,14 +91,14 @@ isOneToOne: false
                   ]
                 },"profile_private": {
                   Row: {
-                    "heard_from": Database["public"]['Enums']["heard_from"] | null,"notify_new_message": boolean,"notify_ride_reminder": boolean,"notify_ride_updated": boolean,"notify_rider_joined": boolean,"phone_e164": string | null,"saved_home_labels": (string)[],"share_phone": boolean,"signup_source": string | null,"theme_pref": string,"user_id": string
+                    "heard_from": Database["public"]['Enums']["heard_from"] | null,"notify_new_message": boolean,"notify_ride_reminder": boolean,"notify_ride_updated": boolean,"notify_rider_joined": boolean,"phone_e164": string | null,"saved_home_labels": (string)[],"share_phone": boolean,"signup_platform": Database["public"]['Enums']["signup_platform"] | null,"signup_source": string | null,"theme_pref": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "heard_from"?: Database["public"]['Enums']["heard_from"] | null,"notify_new_message"?: boolean,"notify_ride_reminder"?: boolean,"notify_ride_updated"?: boolean,"notify_rider_joined"?: boolean,"phone_e164"?: string | null,"saved_home_labels"?: (string)[],"share_phone"?: boolean,"signup_source"?: string | null,"theme_pref"?: string,"user_id": string
+                    "heard_from"?: Database["public"]['Enums']["heard_from"] | null,"notify_new_message"?: boolean,"notify_ride_reminder"?: boolean,"notify_ride_updated"?: boolean,"notify_rider_joined"?: boolean,"phone_e164"?: string | null,"saved_home_labels"?: (string)[],"share_phone"?: boolean,"signup_platform"?: Database["public"]['Enums']["signup_platform"] | null,"signup_source"?: string | null,"theme_pref"?: string,"user_id": string
                   }
                   Update: {
-                    "heard_from"?: Database["public"]['Enums']["heard_from"] | null,"notify_new_message"?: boolean,"notify_ride_reminder"?: boolean,"notify_ride_updated"?: boolean,"notify_rider_joined"?: boolean,"phone_e164"?: string | null,"saved_home_labels"?: (string)[],"share_phone"?: boolean,"signup_source"?: string | null,"theme_pref"?: string,"user_id"?: string
+                    "heard_from"?: Database["public"]['Enums']["heard_from"] | null,"notify_new_message"?: boolean,"notify_ride_reminder"?: boolean,"notify_ride_updated"?: boolean,"notify_rider_joined"?: boolean,"phone_e164"?: string | null,"saved_home_labels"?: (string)[],"share_phone"?: boolean,"signup_platform"?: Database["public"]['Enums']["signup_platform"] | null,"signup_source"?: string | null,"theme_pref"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -372,7 +372,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "heard_from": "instagram"|"whatsapp"|"friend"|"flyer"|"org"|"other","member_role": "host"|"rider","message_kind": "text"|"system","ride_direction": "to_airport"|"to_campus","ride_status": "active"|"cancelled","rider_intent": "networking"|"flypal"
+            "heard_from": "instagram"|"whatsapp"|"friend"|"flyer"|"org"|"other","member_role": "host"|"rider","message_kind": "text"|"system","ride_direction": "to_airport"|"to_campus","ride_status": "active"|"cancelled","rider_intent": "networking"|"flypal","signup_platform": "web"|"ios"|"android"
           }
           CompositeTypes: {
             "guest_ride": {
@@ -494,7 +494,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "heard_from": ["instagram", "whatsapp", "friend", "flyer", "org", "other"],"member_role": ["host", "rider"],"message_kind": ["text", "system"],"ride_direction": ["to_airport", "to_campus"],"ride_status": ["active", "cancelled"],"rider_intent": ["networking", "flypal"]
+            "heard_from": ["instagram", "whatsapp", "friend", "flyer", "org", "other"],"member_role": ["host", "rider"],"message_kind": ["text", "system"],"ride_direction": ["to_airport", "to_campus"],"ride_status": ["active", "cancelled"],"rider_intent": ["networking", "flypal"],"signup_platform": ["web", "ios", "android"]
           }
         }
 } as const

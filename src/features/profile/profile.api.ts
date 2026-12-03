@@ -1,5 +1,6 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
+import type { SignupPlatform } from '@/features/analytics';
 import { supabase } from '@/lib/supabase';
 
 import type { EditProfile, Onboarding } from './profile.schemas';
@@ -92,19 +93,24 @@ async function savePrivate(userId: string, input: { phone: string; savedAreas: s
 
 /**
  * Finish onboarding. onboarded_at is written last, so a failed first step leaves you on the form.
- * `signupSource` is the tagged link this browser arrived from, if any (analytics feature).
+ * `origin` is where this signup came from (analytics feature): the tagged link this browser
+ * arrived from, if any, and the platform (web / ios / android) onboarding finished on.
  */
 export async function completeOnboarding(
   userId: string,
   input: Onboarding,
-  signupSource: string | null,
+  origin: { source: string | null; platform: SignupPlatform | null },
 ): Promise<void> {
   await savePrivate(userId, input);
   // Acquisition answers go in their own update: they're onboarding-only, unlike savePrivate's
   // fields, which Edit profile saves too.
   const acquisition = await supabase
     .from('profile_private')
-    .update({ heard_from: input.heardFrom, signup_source: signupSource })
+    .update({
+      heard_from: input.heardFrom,
+      signup_source: origin.source,
+      signup_platform: origin.platform,
+    })
     .eq('user_id', userId);
   if (acquisition.error) throw acquisition.error;
   const { error } = await supabase

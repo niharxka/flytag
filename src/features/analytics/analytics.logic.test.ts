@@ -1,4 +1,4 @@
-import { normalizeSource, sourceFromQuery } from './analytics.logic';
+import { normalizeSource, signupPlatform, sourceFromQuery } from './analytics.logic';
 
 describe('normalizeSource', () => {
   it('lowercases and joins words with _', () => {
@@ -24,5 +24,16 @@ describe('sourceFromQuery', () => {
   it('is null when the link has no tag', () => {
     expect(sourceFromQuery('?ref=x')).toBeNull();
     expect(sourceFromQuery('')).toBeNull();
+  });
+});
+
+describe('signupPlatform', () => {
+  it('keeps the three platforms FlyTag ships on', () => {
+    expect(signupPlatform('web')).toBe('web');
+    expect(signupPlatform('ios')).toBe('ios');
+    expect(signupPlatform('android')).toBe('android');
+  });
+  it('records nothing for any other platform', () => {
+    expect(signupPlatform('windows')).toBeNull();
   });
 });

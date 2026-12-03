@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Platform } from 'react-native';
 
-import { forgetSignupSource, readSignupSource } from '@/features/analytics';
+import { forgetSignupSource, readSignupSource, signupPlatform } from '@/features/analytics';
 
 import {
   completeOnboarding,
@@ -51,7 +52,10 @@ export function useCompleteOnboarding(userId: string) {
   return useMutation({
     // A storage hiccup must never block onboarding: no tag is the worst case.
     mutationFn: async (input: Onboarding) =>
-      completeOnboarding(userId, input, await readSignupSource().catch(() => null)),
+      completeOnboarding(userId, input, {
+        source: await readSignupSource().catch(() => null),
+        platform: signupPlatform(Platform.OS),
+      }),
     // Refetching the profile brings in onboarded_at, which opens the (app) routes.
     onSuccess: () => {
       forgetSignupSource().catch(() => {});

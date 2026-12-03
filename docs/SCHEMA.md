@@ -33,6 +33,7 @@
 | `20261120000005_guest_meet_spot.sql` | `guest_ride.meet_spot`: signed-out visitors see where to meet (still no names, notes or fare) |
 | `20261202000001_always_share_phone.sql` | `profile_private.share_phone` switched on for everyone and defaults to true (phone is required; co-riders always reach each other; `get_rider_contact` rules unchanged) |
 | `20261203000001_grad_housing_pepper_canyon.sql` | `colleges`: "Graduate student" renamed "Grad Housing" (same id, so riders keep their pick) and "Pepper Canyon" added before it (10 rows) |
+| `20261203000002_signup_platform.sql` | `signup_platform` enum; `profile_private.signup_platform` (web / ios / android, set at onboarding); `analytics.signups_by_source` gains a platform column |
 
 ## 1. The diagram
 
@@ -70,6 +71,7 @@ erDiagram
         text_array saved_home_labels
         heard_from heard_from
         text signup_source
+        signup_platform signup_platform
     }
     ride_outcomes {
         uuid ride_id PK
@@ -153,7 +155,7 @@ Each item lives in the migration named next to it. If something "magically" happ
 | colleges | you're signed in |
 | profile photos (`avatars` bucket) | you're signed in, via a signed link (no public URLs) |
 
-**Who can write what (so far):** your own `profiles` row, only `display_name`, `college_id`, `home_label`, `intent`, `avatar_path`, `onboarded_at` (column grants); files in your own `avatars/<id>/` folder; your own `profile_private` settings (including `saved_home_labels`, your list of custom areas; only the chosen one is copied to the public `profiles.home_label`). Rows themselves are only created by the trigger. `colleges` changes only via migrations. `rides` / `ride_members`: no direct writes at all; only `create_ride`, `join_ride`, `leave_ride`, `update_ride`, `cancel_ride`. `ride_outcomes` only via `record_ride_outcome` (members, after departure); `activity_days` only via `record_activity`. `heard_from` / `signup_source` are written at onboarding like your other private fields.
+**Who can write what (so far):** your own `profiles` row, only `display_name`, `college_id`, `home_label`, `intent`, `avatar_path`, `onboarded_at` (column grants); files in your own `avatars/<id>/` folder; your own `profile_private` settings (including `saved_home_labels`, your list of custom areas; only the chosen one is copied to the public `profiles.home_label`). Rows themselves are only created by the trigger. `colleges` changes only via migrations. `rides` / `ride_members`: no direct writes at all; only `create_ride`, `join_ride`, `leave_ride`, `update_ride`, `cancel_ride`. `ride_outcomes` only via `record_ride_outcome` (members, after departure); `activity_days` only via `record_activity`. `heard_from` / `signup_source` / `signup_platform` are written at onboarding like your other private fields.
 | a ride and its members | you're signed in and haven't blocked the host |
 | a ride's messages | you're a current member of that ride (also over Realtime: RLS filters the stream) |
 | someone's phone number | you're both current members of the same ride **and** they turned on sharing (via `get_rider_contact` only) |

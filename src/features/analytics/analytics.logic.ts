@@ -18,3 +18,13 @@ export function normalizeSource(raw: string | null | undefined): string | null {
 export function sourceFromQuery(search: string): string | null {
   return normalizeSource(new URLSearchParams(search).get('utm_source'));
 }
+
+export type SignupPlatform = 'web' | 'ios' | 'android';
+
+/**
+ * The platform to record at signup, from React Native's Platform.OS. Anything else (Windows,
+ * macOS builds we don't ship) records nothing rather than a wrong answer.
+ */
+export function signupPlatform(os: string): SignupPlatform | null {
+  return os === 'web' || os === 'ios' || os === 'android' ? os : null;
+}
