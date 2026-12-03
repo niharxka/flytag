@@ -88,8 +88,8 @@ Spec lives in `docs/spec/` split by topic. Start at `docs/spec/README.md` and re
   the code. Re-run the failed job.
 
 ## Multiple schools (coming after UCSD)
-- Each school gets its own FlyTag: students only ever see and share rides with their own school.
-  No cross-school rides, chats or profiles.
+- One app for every school: one codebase, one database, one store listing. Each student only ever
+  sees their own school's data (rides, chats, profiles), enforced in RLS. No cross-school rides.
 - Don't add new UCSD-specific hard-coding (`@ucsd.edu`, college lists, SAN, `America/Los_Angeles`,
   "UCSD" in copy). Put school-specific values in data or one config spot. Plan: spec §1.3.
 
