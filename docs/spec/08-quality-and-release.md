@@ -52,6 +52,8 @@ Schema changes: write a migration locally (`supabase migration new …`), test w
 On tag `v*`: `eas build --profile production --platform all` and optionally `eas submit`. JS-only fixes during beta: `eas update --channel preview`.
 
 ### 12.3 Accounts and costs to set up
+
+**Set up 2026-12-03:** Expo project `@niharikasapre/flytag` (linked in `app.json`). App ID **`app.flytag`** for both iOS (`bundleIdentifier`) and Android (`package`), no school in it, since one app serves every school (§1.3); permanent once in the stores. `eas.json` profiles: `development` (dev client, internal), `preview` (internal), `production` (store, build numbers kept on EAS). `EXPO_PUBLIC_SUPABASE_URL` / `_PUBLISHABLE_KEY` live in the EAS `preview` and `production` environments (hosted Supabase, public values only); development builds read `.env` through Metro. Installing a dev build on an iPhone needs the paid Apple Developer account; Android needs none.
 - Apple Developer Program ($99/yr), Google Play Console ($25 one-time) **[VERIFY]**.
 - Expo account (EAS free tier has limited monthly builds **[VERIFY]**).
 - Supabase project (free tier fine for beta; free projects can pause when inactive **[VERIFY current policy]**).
