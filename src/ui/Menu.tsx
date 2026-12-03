@@ -19,13 +19,12 @@ type Props = {
 // The × is 18 pt; this slop grows its touch area to the 48 pt minimum.
 const REMOVE_SLOP = { top: 15, bottom: 15, left: 15, right: 15 };
 
-/** Numbered glass menu (01, 02 …) from the deck's agenda, used for Profile settings. */
+/** Glass menu of rows, used for Profile settings. No row numbers: the rows have no order. */
 export function Menu({ items, active, onSelect, label }: Props) {
   return (
     <GlassView className="rounded-lg p-space-2" accessibilityRole="menu" accessibilityLabel={label}>
       {items.map((it, i) => {
         const on = i === active;
-        const n = String(i + 1).padStart(2, '0');
         return (
           <PressableScale
             // Index too: a custom label can match another row's (an area called "Sixth").
@@ -38,12 +37,6 @@ export function Menu({ items, active, onSelect, label }: Props) {
             <View
               className={`flex-row items-center gap-space-4 rounded-pill px-space-4 py-space-3 ${on ? 'bg-inverse' : ''}`}
             >
-              <Text
-                className={`font-700 text-[13px] leading-[16px] tracking-[0.52px] ${on ? 'text-on-inverse opacity-75' : 'text-ink-muted'}`}
-                style={{ fontVariant: ['tabular-nums'] }}
-              >
-                {n}
-              </Text>
               {/* With a value, the label keeps its full width and a long value ("Thurgood Marshall
                   College") is the one that gets shortened; without one, the label fills the row. */}
               <Text

@@ -87,7 +87,7 @@ export function ProfileScreen() {
                 label="Profile"
                 items={[
                   { label: 'Display name', meta: p.displayName, chevron: true },
-                  { label: 'Home', meta: p.homeName ?? undefined, chevron: true },
+                  { label: 'Location', meta: p.homeName ?? undefined, chevron: true },
                   { label: 'School email', meta: session?.user.email },
                 ]}
                 // Email is your sign-in, so it can't change here; the other rows open the editor.

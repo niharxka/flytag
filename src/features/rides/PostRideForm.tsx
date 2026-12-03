@@ -102,12 +102,6 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
       <Text className="type-title text-ink" accessibilityRole="header">
         {editing ? 'Edit ride' : 'Post a ride'}
       </Text>
-      <Text
-        className="type-body-sm -mt-space-2 text-ink-muted"
-        accessibilityLabel="Fields marked with a star are required"
-      >
-        * Required
-      </Text>
 
       {!editing && (
         <Controller

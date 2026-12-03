@@ -22,7 +22,7 @@ pencil (edit), sun / moon (theme), lock / lock-open (ride full / seats left on R
 | TabBar | glass pill, padding space-2; tabs flex 1, icon 22 over label 600 12/16 `ink-muted`; active tab `inverse`/`on-inverse` pill. Tabs: Rides plane-depart, Chats chat, Alerts bell, Profile user. |
 | AppHeader | row, align end, padding 24/16/16. Eyebrow = `label` style `ink-muted`; title = `title-xl` `ink`. Leading back IconButton (glass sm, icon home) when `onBack`. Trailing default = Avatar 48 (opens profile). |
 | BrandBar | wordmark "FlyTag" 800 20/24 with `sky-deep` full stop; bottom `line` rule. |
-| Menu | glass, radius-lg, padding space-2. Rows: pill, padding 12/16, number "01" (700 13 `ink-muted`), label body, meta right-aligned 14 at 80%. Active row `inverse`. |
+| Menu | glass, radius-lg, padding space-2. Rows: pill, padding 12/16, label body, meta right-aligned 14 at 80%. Active row `inverse`. |
 | SegmentedControl | `mist-deep` pill track, padding 4, gap 4; options h40, 600 15/20 `ink-muted`, optional icon 18; selected `sky`/`on-sky` + soft shadow. radiogroup semantics. |
 | RideCard | glass, radius-lg, padding 16/16/16/24, gap space-4. [direction icon 26] [date (label style, 80%) over time 700 22/28] [AvatarStack 28 max 3 over "3 of 4 seats open" 13/16 (seats left), or Tag go "Full" with users icon] [chevron 20 at 70%]. Highlight/selected = gradient `sky`→`sky-glow` 115°, `on-sky`. a11y label "Tue 3/18, 11:00 AM, 3 of 4 seats open". |
 | ContentCard | radius-lg, padding space-5. Tones glass / sky gradient / charcoal (flat). Head: optional index pill ("01") + icon 26 + `heading` title; body 14/20. |

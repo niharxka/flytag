@@ -155,7 +155,8 @@ function Form({ userId, profile, priv }: { userId: string; profile: Profile; pri
           />
 
           <View className="gap-space-2">
-            <Text className="type-label text-ink-muted">Home</Text>
+            {/* Same label style as TextField's, so it matches Display name and Phone above. */}
+            <Text className="type-body-sm font-600 text-ink">Location</Text>
             <HomeLocationField
               choice={homeChoice.value}
               onChoiceChange={homeChoice.onChange}
