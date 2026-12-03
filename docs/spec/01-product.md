@@ -43,11 +43,11 @@ FlyTag lets UC San Diego students coordinate shared rides to and from San Diego 
 | — | Notification settings | `/(app)/settings/notifications` | Toggles per notification type |
 | — | Safety & reporting | `/(app)/settings/safety` | Blocked users, how reporting works, delete account |
 
----
-
 ### 1.3 More schools (decided 2026-12-03)
 
 FlyTag expands to other schools after UCSD. **Each school has its own FlyTag:** students only see, join and chat about rides from their own school; no cross-school rides. Before the second school, school-specific values move into data (a `schools` table: email domain, name, time zone, airport(s)), and rides, profiles and colleges get scoped to a school. Today UCSD is hard-coded in the signup hook (`@ucsd.edu`), the `colleges` rows, `RIDE_TZ` (`America/Los_Angeles`), SAN, and copy. **[DECIDE before school 2]** one shared app with per-school data, or a separate deployment per school; and whether the airport is fixed per school or picked per ride.
+
+---
 
 ## 16. Glossary
 
