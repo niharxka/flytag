@@ -63,33 +63,44 @@ export function ChatsScreen() {
     }, [refetch, guest]),
   );
 
+  // Space taken by the floating tab bar: lists scroll under it, and anything centred is centred
+  // in the space above it, so it looks centred to the eye.
+  const tabBarSpace = insets.bottom + TAB_BAR_HEIGHT + spacing.space4;
+  const centred = { flex: 1, justifyContent: 'center' as const, paddingBottom: tabBarSpace };
+
   return (
     <Backdrop>
       <SafeAreaView className="flex-1" edges={['top']}>
         {guest ? (
-          <EmptyState
-            icon="chat"
-            title="Your ride chats show up here"
-            body="Sign in with your UCSD account to join a ride and plan the trip with your co-riders."
-            action={
-              <Button variant="sky" onPress={() => router.push('/welcome')}>
-                Sign in
-              </Button>
-            }
-          />
+          <View style={centred}>
+            <EmptyState
+              icon="chat"
+              title="Your ride chats show up here"
+              body="Sign in with your UCSD account to join a ride and plan the trip with your co-riders."
+              action={
+                <Button variant="sky" onPress={() => router.push('/welcome')}>
+                  Sign in
+                </Button>
+              }
+            />
+          </View>
         ) : chats.isPending ? (
-          <ActivityIndicator className="mt-space-6" color={c.inkMuted} accessibilityLabel="Loading chats" />
+          <View style={centred}>
+            <ActivityIndicator color={c.inkMuted} accessibilityLabel="Loading chats" />
+          </View>
         ) : chats.isError ? (
-          <EmptyState
-            icon="chat"
-            title="Couldn’t load chats"
-            body={errorMessage(chats.error)}
-            action={
-              <Button variant="secondary" onPress={() => chats.refetch()}>
-                Try again
-              </Button>
-            }
-          />
+          <View style={centred}>
+            <EmptyState
+              icon="chat"
+              title="Couldn’t load chats"
+              body={errorMessage(chats.error)}
+              action={
+                <Button variant="secondary" onPress={() => chats.refetch()}>
+                  Try again
+                </Button>
+              }
+            />
+          </View>
         ) : (
           <FlatList
             data={chats.data}
@@ -97,7 +108,9 @@ export function ChatsScreen() {
             renderItem={({ item }) => <ChatRow chat={item} />}
             // No header above: the list starts space-5 below the status bar, like the other tabs' content.
             contentContainerClassName="gap-space-3 px-space-4 pt-space-5"
-            contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_HEIGHT + spacing.space6 }}
+            // flexGrow lets the empty state below fill the screen so it can centre; with chats in
+            // the list it changes nothing and rows stay at the top.
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: tabBarSpace + spacing.space2 }}
             refreshControl={
               <RefreshControl
                 refreshing={chats.isRefetching}
@@ -106,16 +119,18 @@ export function ChatsScreen() {
               />
             }
             ListEmptyComponent={
-              <EmptyState
-                icon="chat"
-                title="No chats yet"
-                body={'Join or post a ride\nto chat with your co-riders'}
-                action={
-                  <Button variant="sky" icon="search" onPress={() => router.push('/')}>
-                    Find a ride
-                  </Button>
-                }
-              />
+              <View className="flex-1 justify-center">
+                <EmptyState
+                  icon="chat"
+                  title="No chats yet!"
+                  body={'Join or post a ride\nto chat with your co-riders'}
+                  action={
+                    <Button variant="sky" icon="search" onPress={() => router.push('/')}>
+                      Find a ride
+                    </Button>
+                  }
+                />
+              </View>
             }
           />
         )}
