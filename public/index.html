@@ -3,10 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <!-- viewport-fit=cover lets the app draw behind the phone's status bar and Safari's address
+         bar; the screens already pad themselves for those areas (SafeAreaView). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
     <title>FlyTag · Rides to SAN with UCSD classmates</title>
     <meta name="description" content="Share rides to and from San Diego airport with fellow UCSD students. Split the fare and chat with your ride." />
-    <meta name="theme-color" content="#2f5a77" />
+    <!-- Mist (tokens.json colors.light.mist) until the app starts; WebFrame then keeps this and
+         the page background in step with the theme, so Safari's bars match the screen. -->
+    <meta name="theme-color" content="#d0d7dd" />
 
     <!-- Link previews (iMessage, WhatsApp, Instagram, Slack…). These apps don't run the app's
          JavaScript; they read these tags. %SITE_URL% is filled in at build time by
@@ -30,6 +34,9 @@
       html,
       body {
         height: 100%;
+        /* Safari paints this colour around and under its address bar. Unset, it's white: the
+           "white bar" on phones. Mist here; WebFrame updates it for the Charcoal theme. */
+        background-color: #d0d7dd;
       }
       body {
         overflow: hidden;
