@@ -1,6 +1,7 @@
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
 import { Text, View } from 'react-native';
 
+import { radius, size, spacing } from '@/theme/tokens';
 import { useThemeColors, useThemeMode } from '@/theme/useThemeMode';
 
 // Web version of DateTimeField (Metro picks *.web.tsx for the browser build). The native picker
@@ -65,10 +66,20 @@ export function DateTimeField({
           step={mode === 'time' ? 300 : undefined}
           onChange={(e) => handle(e.target.value)}
           style={{
-            height: 48,
-            borderRadius: 999,
+            // Same box as TextField (h-control-md, pill, px-space-5). iPhone Safari gives date and
+            // time inputs their own look with a minimum width that ignores ours, so they spilled
+            // off the screen; appearance: none hands the sizing back to us.
+            appearance: 'none',
+            WebkitAppearance: 'none',
+            display: 'block',
+            minWidth: 0,
+            margin: 0,
+            height: size.controlMd,
+            lineHeight: `${size.controlMd}px`,
+            borderRadius: radius.pill,
             border: `1.5px solid ${error ? c.danger : c.lineStrong}`,
-            padding: '0 24px',
+            padding: `0 ${spacing.space5}px`,
+            textAlign: 'left',
             background: c.surface,
             color: c.ink,
             fontFamily: 'OpenSauceOne-Regular',

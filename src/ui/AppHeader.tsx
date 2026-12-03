@@ -19,7 +19,7 @@ type Props = {
   inset?: boolean;
   /**
    * Buttons on a row of their own, with the title underneath at full width (type-title).
-   * For long titles ("Rides from campus", "MEET AT 11:45 AM"): beside the buttons there's
+   * For long titles ("FROM CAMPUS", "MEET AT 11:45 AM"): beside the buttons there's
    * only ~230 px, so they'd be cut off or squeezed; full width fits them on one line.
    */
   stacked?: boolean;
