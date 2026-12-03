@@ -176,6 +176,7 @@ export function Gallery() {
             />
             <TextField label="Display name" placeholder="What riders call you" variant="glass" />
             <TextField label="Verification code" defaultValue="12345" error="Codes are 6 digits." />
+            <TextField label="Meet spot" placeholder="Suggest a location" required />
           </Section>
 
           <Section title="CodeField">
@@ -185,8 +186,9 @@ export function Gallery() {
 
           <Section title="DateTimeField">
             <DateTimeField
-              label="Date (empty)"
+              label="Date (empty, required)"
               mode="date"
+              required
               value={null}
               onChange={setWhen}
               format={formatRideDate}
@@ -288,15 +290,13 @@ export function Gallery() {
                 { label: 'Posted', state: 'done' },
                 { label: 'Matching', state: 'current' },
                 { label: 'Meet', state: 'next' },
-                { label: 'At SAN', state: 'next' },
               ]}
             />
             <Timeline
               steps={[
                 { label: 'Posted', state: 'done' },
                 { label: 'Matched', state: 'done' },
-                { label: 'Meet', state: 'done' },
-                { label: 'At campus', state: 'current' },
+                { label: 'Meet', state: 'current' },
               ]}
             />
           </Section>
@@ -411,9 +411,13 @@ export function Gallery() {
                 eyebrow="Tue 3/18 · Niharika, Sixth"
                 title="MEET AT 11:00 AM"
                 stacked
+                titleSize="md"
                 onBack={() => {}}
                 trailing={null}
               />
+            </Phone>
+            <Phone>
+              <AppHeader eyebrow="UCSD" title="FROM CAMPUS" stacked userName="Niharika" />
             </Phone>
           </Section>
 
@@ -470,7 +474,7 @@ export function Gallery() {
                   steps={[
                     { label: 'Posted', state: 'done' },
                     { label: 'Matching', state: 'current' },
-                    { label: 'At SAN', state: 'next' },
+                    { label: 'Meet', state: 'next' },
                   ]}
                 />
                 <GlassView className="gap-space-2 rounded-lg p-space-5">

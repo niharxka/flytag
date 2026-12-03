@@ -129,6 +129,7 @@ function Loaded({ ride: r, back, renderChat }: { ride: Ride; back: () => void; r
             // confuses the two. Stacked: at full width it fits on one line.
             title={`MEET AT ${formatRideTime(r.departAt)}`}
             stacked
+            titleSize="md"
             onBack={back}
             trailing={
               r.isHost && open ? (

@@ -20,6 +20,8 @@ type Props = {
   minimumDate?: Date;
   maximumDate?: Date;
   error?: string;
+  /** Adds " *" to the label (and "required" for screen readers). */
+  required?: boolean;
 };
 
 /** What an empty field shows, in the shape of the value to come. */
@@ -40,6 +42,7 @@ export function DateTimeField({
   minimumDate,
   maximumDate,
   error,
+  required = false,
 }: Props) {
   const { theme } = useThemeMode();
   const [open, setOpen] = useState(false);
@@ -71,11 +74,14 @@ export function DateTimeField({
 
   return (
     <View className="gap-[6px]">
-      <Text className="type-body-sm font-600 text-ink">{label}</Text>
+      <Text className="type-body-sm font-600 text-ink" aria-hidden>
+        {label}
+        {required && ' *'}
+      </Text>
       <PressableScale
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={`${label}, ${value ? shown : 'not set'}`}
+        accessibilityLabel={`${label}${required ? ', required' : ''}, ${value ? shown : 'not set'}`}
         accessibilityHint={error ?? `Opens the ${mode} picker`}
         accessibilityState={{ expanded: Platform.OS === 'ios' ? open : undefined }}
       >

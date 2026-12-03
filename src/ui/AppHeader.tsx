@@ -18,11 +18,16 @@ type Props = {
   /** More room above and left of the title, for tab screens whose content doesn't need to line up with it. */
   inset?: boolean;
   /**
-   * Buttons on a row of their own, with the title underneath at full width (type-title).
-   * For long titles ("FROM CAMPUS", "MEET AT 11:45 AM"): beside the buttons there's
-   * only ~230 px, so they'd be cut off or squeezed; full width fits them on one line.
+   * Buttons on a row of their own, with the title underneath at full width. For long titles
+   * ("FROM CAMPUS", "MEET AT 11:45 AM"): beside the buttons there's only ~230 px, so they'd be
+   * cut off or squeezed; full width fits them on one line.
    */
   stacked?: boolean;
+  /**
+   * Stacked headers only. 'xl' (title-xl, 44 px) fits ~340 px of text: "FROM CAMPUS". Use
+   * 'md' (title, 28 px) for longer titles like "MEET AT 11:45 AM" (~400 px at xl).
+   */
+  titleSize?: 'xl' | 'md';
 };
 
 /** Screen header: eyebrow + title on the left, the user's avatar (or a custom action) on the right. */
@@ -36,6 +41,7 @@ export function AppHeader({
   onProfile,
   inset = false,
   stacked = false,
+  titleSize = 'xl',
 }: Props) {
   const padding = inset ? 'px-space-5 pt-space-6' : 'px-space-4 pt-space-5';
   const back = onBack && (
@@ -50,24 +56,39 @@ export function AppHeader({
   const eyebrowText = eyebrow && <Text className="type-label mb-space-1 text-ink-muted">{eyebrow}</Text>;
 
   if (stacked) {
+    const titleText = (
+      <Text
+        className={`${titleSize === 'xl' ? 'type-title-xl' : 'type-title'} text-ink`}
+        accessibilityRole="header"
+        maxFontSizeMultiplier={1.2}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+      >
+        {title}
+      </Text>
+    );
+    // No back button: the eyebrow shares the buttons' row, sitting on its bottom edge, so it
+    // lands right on top of the title (same spacing as the plain header: "YOUR RIDES" / "Chats").
+    if (!back) {
+      return (
+        <View className={`pb-space-4 ${padding}`}>
+          <View className="flex-row items-end justify-between gap-space-4">
+            {eyebrowText ?? <View />}
+            {end}
+          </View>
+          {titleText}
+        </View>
+      );
+    }
     return (
       <View className={`gap-space-3 pb-space-4 ${padding}`}>
         <View className="min-h-control-md flex-row items-center justify-between gap-space-4">
-          {/* With no back button the eyebrow takes the empty corner instead of sitting alone. */}
-          {back ?? eyebrowText ?? <View />}
+          {back}
           {end}
         </View>
         <View>
-          {back && eyebrowText}
-          <Text
-            className="type-title text-ink"
-            accessibilityRole="header"
-            maxFontSizeMultiplier={1.2}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-          >
-            {title}
-          </Text>
+          {eyebrowText}
+          {titleText}
         </View>
       </View>
     );

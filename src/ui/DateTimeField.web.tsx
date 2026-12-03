@@ -18,6 +18,8 @@ type Props = {
   minimumDate?: Date;
   maximumDate?: Date;
   error?: string;
+  /** Adds " *" to the label (and "required" for screen readers). */
+  required?: boolean;
 };
 
 const LOCAL_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -33,6 +35,7 @@ export function DateTimeField({
   minimumDate,
   maximumDate,
   error,
+  required = false,
 }: Props) {
   const c = useThemeColors();
   const { theme } = useThemeMode();
@@ -52,13 +55,17 @@ export function DateTimeField({
 
   return (
     <View className="gap-[6px]">
-      <Text className="type-body-sm font-600 text-ink">{label}</Text>
+      <Text className="type-body-sm font-600 text-ink" aria-hidden>
+        {label}
+        {required && ' *'}
+      </Text>
       {/* Browsers draw an empty date/time input their own way (blank on iPhone Safari), so an
           empty field gets our placeholder on top; taps go through it to the input. */}
       <View>
         <input
           type={mode}
-          aria-label={label}
+          aria-label={required ? `${label}, required` : label}
+          aria-required={required}
           aria-invalid={Boolean(error)}
           value={value ? toInput(value) : ''}
           min={mode === 'date' && minimumDate ? toInput(minimumDate) : undefined}

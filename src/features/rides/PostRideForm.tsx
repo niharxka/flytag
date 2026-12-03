@@ -96,6 +96,12 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
       <Text className="type-title text-ink" accessibilityRole="header">
         {editing ? 'Edit ride' : 'Post a ride'}
       </Text>
+      <Text
+        className="type-body-sm -mt-space-2 text-ink-muted"
+        accessibilityLabel="Fields marked with a star are required"
+      >
+        * Required
+      </Text>
 
       {!editing && (
         <Controller
@@ -129,6 +135,7 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
             minimumDate={now}
             maximumDate={new Date(now.getTime() + 90 * DAY_MS)}
             error={formState.errors.day?.message}
+            required
           />
         )}
       />
@@ -144,6 +151,7 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
             format={formatRideTime}
             timeZoneName={RIDE_TZ}
             error={formState.errors.time?.message}
+            required
           />
         )}
       />
@@ -154,7 +162,10 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
         render={({ field }) => (
           <View className="min-h-control-md flex-row items-center justify-between">
             <View>
-              <Text className="type-body-sm font-600 text-ink">Max riders</Text>
+              {/* Always set (the stepper starts at 4), but required all the same: marked to match. */}
+              <Text className="type-body-sm font-600 text-ink" aria-hidden>
+                Max riders *
+              </Text>
               <Text className="type-body-sm text-ink-muted">Including you</Text>
             </View>
             <SeatStepper
@@ -199,6 +210,7 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
             placeholder="$48"
             hint="Riders see their share."
             error={formState.errors.estTotalCostCents?.message}
+            required
             value={field.value}
             onChangeText={field.onChange}
             onBlur={field.onBlur}
@@ -215,6 +227,7 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
             placeholder="Suggest a location"
             hint={direction === 'to_airport' ? 'e.g. Sixth market' : 'e.g. Terminal 2 baggage claim'}
             error={formState.errors.meetSpot?.message}
+            required
             value={field.value}
             onChangeText={field.onChange}
             onBlur={field.onBlur}
@@ -228,7 +241,8 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
         name="notes"
         render={({ field }) => (
           <TextField
-            label="Notes (optional)"
+            // No asterisk: the only optional field.
+            label="Notes"
             placeholder="Luggage, flight number, anything riders should know"
             error={formState.errors.notes?.message}
             value={field.value}

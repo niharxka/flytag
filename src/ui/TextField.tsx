@@ -10,9 +10,20 @@ type Props = Omit<TextInputProps, 'style' | 'className'> & {
   error?: string;
   /** "glass" inside glass panels (sign in); "solid" on sheets and plain grounds. */
   variant?: 'solid' | 'glass';
+  /** Adds " *" to the label (and "required" for screen readers) so mandatory fields are clear. */
+  required?: boolean;
 };
 
-export function TextField({ label, hint, error, variant = 'solid', onFocus, onBlur, ...input }: Props) {
+export function TextField({
+  label,
+  hint,
+  error,
+  variant = 'solid',
+  required = false,
+  onFocus,
+  onBlur,
+  ...input
+}: Props) {
   const c = useThemeColors();
   const [focused, setFocused] = useState(false);
   const message = error ?? hint;
@@ -29,10 +40,13 @@ export function TextField({ label, hint, error, variant = 'solid', onFocus, onBl
 
   return (
     <View className="gap-[6px]">
-      <Text className="type-body-sm font-600 text-ink">{label}</Text>
+      <Text className="type-body-sm font-600 text-ink" aria-hidden>
+        {label}
+        {required && ' *'}
+      </Text>
       <TextInput
         {...input}
-        accessibilityLabel={label}
+        accessibilityLabel={required ? `${label}, required` : label}
         accessibilityHint={message}
         aria-invalid={Boolean(error)}
         placeholderTextColor={c.inkMuted}
