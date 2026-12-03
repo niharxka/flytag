@@ -53,48 +53,46 @@ describe('rideTimeline', () => {
     expect(
       states(
         rideTimeline(
-          { departAt: depart, seatsTaken: 1, direction: 'to_airport' },
+          { departAt: depart, seatsTaken: 1 },
           at('2026-03-18T10:00:00Z'),
         ),
       ),
-    ).toEqual(['Posted:done', 'Matching:current', 'Meet:next', 'At SAN:next']);
+    ).toEqual(['Posted:done', 'Matching:current', 'Meet:next']);
   });
   it('is matched with nothing current until the meet window', () => {
     expect(
       states(
         rideTimeline(
-          { departAt: depart, seatsTaken: 2, direction: 'to_airport' },
+          { departAt: depart, seatsTaken: 2 },
           at('2026-03-18T10:00:00Z'),
         ),
       ),
-    ).toEqual(['Posted:done', 'Matched:done', 'Meet:next', 'At SAN:next']);
+    ).toEqual(['Posted:done', 'Matched:done', 'Meet:next']);
   });
   it('lights up Meet 30 minutes before departure', () => {
     expect(
       states(
         rideTimeline(
-          { departAt: depart, seatsTaken: 3, direction: 'to_airport' },
+          { departAt: depart, seatsTaken: 3 },
           at('2026-03-18T17:31:00Z'),
         ),
       ),
     ).toContain('Meet:current');
   });
-  it('is on the way after departure, done 3 hours later', () => {
-    const ride = { departAt: depart, seatsTaken: 2, direction: 'to_campus' as const };
+  it('has three steps, all done once the ride has left', () => {
+    const ride = { departAt: depart, seatsTaken: 2 };
     expect(states(rideTimeline(ride, at('2026-03-18T18:10:00Z')))).toEqual([
       'Posted:done',
       'Matched:done',
       'Meet:done',
-      'At campus:current',
     ]);
-    expect(states(rideTimeline(ride, at('2026-03-18T21:00:00Z')))).toContain('At campus:done');
   });
   it('never has two current steps', () => {
     for (let m = -240; m <= 240; m += 10) {
       const now = new Date(Date.parse(depart) + m * 60_000);
       for (const seats of [1, 2]) {
         const current = rideTimeline(
-          { departAt: depart, seatsTaken: seats, direction: 'to_airport' },
+          { departAt: depart, seatsTaken: seats },
           now,
         ).filter((s) => s.state === 'current');
         expect(current.length).toBeLessThanOrEqual(1);

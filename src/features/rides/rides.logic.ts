@@ -31,29 +31,25 @@ export function groupRidesByDay(rides: Ride[], now: Date = new Date()): RideDay[
 export type TimelineStep = { label: string; state: 'done' | 'current' | 'next' };
 
 const MINUTE = 60_000;
-// When "Meet" lights up, and how long after departure the ride counts as arrived (§9.6).
+// When "Meet" lights up (§9.6).
 const MEET_WINDOW_MIN = 30;
-const ARRIVED_AFTER_MIN = 3 * 60;
 
 /**
- * The ride's progress, Posted → Matched → Meet → At SAN / At campus (§9.6, 4 steps decided in
- * Phase 4). At most one step is "current":
+ * The ride's progress, Posted → Matching → Meet (§9.6; 3 steps since 2026-12-03, when "At SAN" /
+ * "At campus" were dropped: the app can't know when a ride arrives). At most one is "current":
  *   Matching   current until a 2nd rider joins (then done, labelled "Matched")
- *   Meet       current from 30 min before departure until departure
- *   At SAN     current after departure; done 3 h later
+ *   Meet       current from 30 min before departure; done once the ride has left
  * Between matching and the meet window nothing is current: there's nothing to do but wait.
  */
 export function rideTimeline(
-  ride: { departAt: string; seatsTaken: number; direction: 'to_airport' | 'to_campus' },
+  ride: { departAt: string; seatsTaken: number },
   now: Date = new Date(),
 ): TimelineStep[] {
   const depart = new Date(ride.departAt).getTime();
   const t = now.getTime();
   const departed = t >= depart;
-  const arrived = t >= depart + ARRIVED_AFTER_MIN * MINUTE;
   const meeting = !departed && t >= depart - MEET_WINDOW_MIN * MINUTE;
   const matched = ride.seatsTaken >= 2;
-  const destination = ride.direction === 'to_airport' ? 'At SAN' : 'At campus';
 
   return [
     { label: 'Posted', state: 'done' },
@@ -63,7 +59,6 @@ export function rideTimeline(
       state: matched || departed ? 'done' : meeting ? 'next' : 'current',
     },
     { label: 'Meet', state: departed ? 'done' : meeting ? 'current' : 'next' },
-    { label: destination, state: arrived ? 'done' : departed ? 'current' : 'next' },
   ];
 }
 
