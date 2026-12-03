@@ -28,9 +28,10 @@ type Props = {
  * Used by onboarding and Edit profile. Areas are visible to every signed-in student once
  * chosen, so the hint steers people to a neighbourhood, never an address.
  *
- * Each area added through "Somewhere else" becomes its own numbered row (with a × to remove
- * it) above "Somewhere else", up to MAX_SAVED_AREAS. Typing writes the form label directly,
- * so Save works even if Add was never pressed (the schema adds it to the list then).
+ * Each area added through "Somewhere else" becomes its own row (with a × to remove it) above
+ * "Somewhere else", up to MAX_SAVED_AREAS. There's no Add button: typing writes the form label
+ * directly and Save keeps it (the schema adds it to the list then). The keyboard's return key
+ * also adds it right away, for someone saving several areas in one go.
  */
 export function HomeLocationField({
   choice,
@@ -44,7 +45,7 @@ export function HomeLocationField({
 }: Props) {
   const c = useThemeColors();
   const colleges = useColleges();
-  // True from tapping "Somewhere else" until Add (or picking a row).
+  // True from tapping "Somewhere else" until return is pressed (or another row is picked).
   const [editing, setEditing] = useState(false);
   const [addError, setAddError] = useState<string>();
 
@@ -128,27 +129,22 @@ export function HomeLocationField({
       />
       {choiceError && <Text className="type-body-sm text-danger">{choiceError}</Text>}
       {showEditor && (
-        <View className="gap-space-3">
-          <TextField
-            label="Where you live"
-            placeholder="Pacific Beach, La Jolla Village…"
-            hint="A neighbourhood, not your address. Riders can see it."
-            error={addError ?? labelError}
-            value={label}
-            onChangeText={(t) => {
-              setAddError(undefined);
-              onLabelChange(t);
-            }}
-            maxLength={40}
-            autoCapitalize="words"
-            returnKeyType="done"
-            onSubmitEditing={add}
-            autoFocus
-          />
-          <Button variant="secondary" icon="plus" onPress={add}>
-            Add
-          </Button>
-        </View>
+        <TextField
+          label="Where you live"
+          placeholder="Pacific Beach, La Jolla Village…"
+          hint="A neighbourhood, not your address. Riders can see it."
+          error={addError ?? labelError}
+          value={label}
+          onChangeText={(t) => {
+            setAddError(undefined);
+            onLabelChange(t);
+          }}
+          maxLength={40}
+          autoCapitalize="words"
+          returnKeyType="done"
+          onSubmitEditing={add}
+          autoFocus
+        />
       )}
     </View>
   );

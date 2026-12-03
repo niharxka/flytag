@@ -46,14 +46,16 @@ const selected = () =>
   screen.getAllByRole('menuitem').find((m) => m.props.accessibilityState?.selected)?.props.accessibilityLabel;
 const field = () => screen.queryByPlaceholderText(/Pacific Beach/);
 
-it('each Add makes a new numbered row; earlier areas stay', async () => {
+it('each added area gets its own row; earlier areas stay', async () => {
   await render(<Harness />);
 
   await fireEvent.press(screen.getByLabelText('Somewhere else'));
   await fireEvent.changeText(field()!, 'P');
   expect(field()).toBeTruthy(); // still open after the first letter
   await fireEvent.changeText(field()!, 'Pacific Beach');
-  await fireEvent.press(screen.getByText('Add'));
+  // No Add button: return adds it (and Save would keep it too).
+  expect(screen.queryByText('Add')).toBeNull();
+  await fireEvent(field()!, 'submitEditing');
   expect(rows()).toEqual(['Revelle', 'Sixth', 'Pacific Beach', 'Somewhere else']);
   expect(selected()).toBe('Pacific Beach');
   expect(field()).toBeNull();
@@ -75,7 +77,7 @@ it('adding an area you already have picks it instead of duplicating', async () =
   await render(<Harness areas={['Pacific Beach']} />);
   await fireEvent.press(screen.getByLabelText('Somewhere else'));
   await fireEvent.changeText(field()!, 'pacific beach');
-  await fireEvent.press(screen.getByText('Add'));
+  await fireEvent(field()!, 'submitEditing');
   expect(rows()).toEqual(['Revelle', 'Sixth', 'Pacific Beach', 'Somewhere else']);
   expect(selected()).toBe('Pacific Beach');
 });
