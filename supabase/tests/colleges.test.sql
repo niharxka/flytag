@@ -4,12 +4,12 @@ begin;
 set local search_path = public, extensions;
 select plan(4);
 
-select is((select count(*) from public.colleges), 9::bigint, 'migration inserts 9 colleges (8 + Graduate student)');
+select is((select count(*) from public.colleges), 10::bigint, '10 rows: 8 colleges, Pepper Canyon, Grad Housing');
 
 -- Allowed: a signed-in user reads every college.
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-4000-8000-000000000001","role":"authenticated"}', true);
 set local role authenticated;
-select is((select count(*) from public.colleges), 9::bigint, 'signed-in users can read all colleges');
+select is((select count(*) from public.colleges), 10::bigint, 'signed-in users can read all colleges');
 
 -- Denied: signed-in users can't add one.
 select throws_ok(
