@@ -14,7 +14,7 @@ import { useThemeColors } from '@/theme/useThemeMode';
 import { Icon, type IconName } from './Icon';
 import { PressableScale } from './PressableScale';
 
-type Variant = 'primary' | 'sky' | 'secondary' | 'ghost' | 'glass';
+type Variant = 'primary' | 'sky' | 'secondary' | 'ghost' | 'glass' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
 // Class strings are written out in full: NativeWind finds classes by scanning source text,
@@ -25,6 +25,8 @@ const BOX: Record<Variant, string> = {
   secondary: 'bg-surface border-line-strong',
   ghost: 'bg-transparent border-transparent',
   glass: 'bg-glass-on-sky',
+  // Fill is danger at 12%, set below: colour tokens are CSS variables, so `bg-danger/10` can't mix.
+  danger: 'border-danger',
 };
 const INK: Record<Variant, string> = {
   primary: 'text-on-inverse',
@@ -32,6 +34,7 @@ const INK: Record<Variant, string> = {
   secondary: 'text-ink',
   ghost: 'text-ink',
   glass: 'text-on-atmos',
+  danger: 'text-danger',
 };
 // Same colours as INK, as JS values for the spinner (ActivityIndicator takes a colour prop).
 const SPINNER: Record<Variant, ColorName> = {
@@ -40,6 +43,7 @@ const SPINNER: Record<Variant, ColorName> = {
   secondary: 'ink',
   ghost: 'ink',
   glass: 'onAtmos',
+  danger: 'danger',
 };
 const SIZE: Record<Size, string> = {
   sm: 'h-control-sm px-space-4',
@@ -69,7 +73,10 @@ type Props = Omit<PressableProps, 'children' | 'style'> & {
   style?: StyleProp<ViewStyle>;
 };
 
-/** Pill button. Primary (`inverse`) at most once per screen; sky for the one action to notice. */
+/**
+ * Pill button. Primary (`inverse`) at most once per screen; sky for the one action to notice;
+ * danger for leaving or destroying something (Sign out).
+ */
 export function Button({
   children,
   variant = 'primary',
@@ -102,7 +109,12 @@ export function Button({
           className={`flex-row items-center justify-center gap-space-2 rounded-pill border-[1.5px] ${BOX[variant]} ${SIZE[size]} ${
             variant === 'ghost' && pressed ? 'bg-mist-deep' : ''
           } ${inactive ? 'opacity-[0.45]' : ''}`}
-          style={glassRim}
+          style={
+            glassRim ??
+            // Danger (Sign out): translucent red, so it reads as "careful" without shouting like a
+            // solid fill. A little deeper while pressed.
+            (variant === 'danger' ? { backgroundColor: withAlpha(c.danger, pressed ? 0.2 : 0.12) } : null)
+          }
         >
           {loading ? (
             <ActivityIndicator size="small" color={c[SPINNER[variant]]} />

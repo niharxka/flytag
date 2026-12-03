@@ -8,7 +8,7 @@ import { formatChatTime, formatRideDate, formatRideTime } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import { spacing } from '@/theme/tokens';
 import { useThemeColors } from '@/theme/useThemeMode';
-import { AppHeader, AvatarStack, Backdrop, Button, EmptyState, GlassView, Icon, TAB_BAR_HEIGHT } from '@/ui';
+import { AvatarStack, Backdrop, Button, EmptyState, GlassView, Icon, TAB_BAR_HEIGHT } from '@/ui';
 
 import type { ChatSummary } from './chat.api';
 import { useMyChats } from './chat.hooks';
@@ -66,7 +66,6 @@ export function ChatsScreen() {
   return (
     <Backdrop>
       <SafeAreaView className="flex-1" edges={['top']}>
-        <AppHeader eyebrow="Your rides" title="Chats" trailing={null} />
         {guest ? (
           <EmptyState
             icon="chat"
@@ -96,7 +95,8 @@ export function ChatsScreen() {
             data={chats.data}
             keyExtractor={(chat) => chat.rideId}
             renderItem={({ item }) => <ChatRow chat={item} />}
-            contentContainerClassName="gap-space-3 px-space-4"
+            // No header above: the list starts space-5 below the status bar, like the other tabs' content.
+            contentContainerClassName="gap-space-3 px-space-4 pt-space-5"
             contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_HEIGHT + spacing.space6 }}
             refreshControl={
               <RefreshControl
@@ -109,7 +109,7 @@ export function ChatsScreen() {
               <EmptyState
                 icon="chat"
                 title="No chats yet"
-                body="Join or post a ride to chat with your co-riders."
+                body={'Join or post a ride\nto chat with your co-riders'}
                 action={
                   <Button variant="sky" icon="search" onPress={() => router.push('/')}>
                     Find a ride

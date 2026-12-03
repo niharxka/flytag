@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useIsGuest } from '@/features/auth';
-import { AppHeader, Backdrop, Button, EmptyState } from '@/ui';
+import { Backdrop, Button, EmptyState } from '@/ui';
 
 // Placeholder until its feature lands (see docs/spec/09-roadmap.md).
 export default function AlertsTab() {
@@ -10,7 +10,6 @@ export default function AlertsTab() {
   return (
     <Backdrop>
       <SafeAreaView className="flex-1" edges={['top']}>
-        <AppHeader eyebrow="Updates" title="Alerts" trailing={null} inset />
         {guest ? (
           <EmptyState
             icon="bell"
@@ -25,8 +24,8 @@ export default function AlertsTab() {
         ) : (
           <EmptyState
             icon="bell"
-            title="You’re all caught up"
-            body="Joins, messages and reminders will show up here."
+            title="You’re all caught up!"
+            body="You’ll be alerted here if people join your ride or message you."
           />
         )}
       </SafeAreaView>

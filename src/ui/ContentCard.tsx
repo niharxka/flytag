@@ -19,6 +19,8 @@ type Props = {
   /** charcoal stays dark in both themes and is flat (the deck never shadows its dark panels). */
   tone?: Tone;
   footer?: ReactNode;
+  /** center: icon above the title, everything centred, footer button included (empty states). */
+  align?: 'start' | 'center';
 };
 
 const INK: Record<Tone, string> = { glass: 'text-ink', sky: 'text-on-sky', charcoal: 'text-on-charcoal' };
@@ -28,14 +30,15 @@ const INDEX: Record<Tone, string> = {
   charcoal: 'bg-transparent border-on-charcoal',
 };
 
-export function ContentCard({ title, body, index, icon, tone = 'glass', footer }: Props) {
+export function ContentCard({ title, body, index, icon, tone = 'glass', footer, align = 'start' }: Props) {
   const c = useThemeColors();
   const shadow = useShadow('glass');
   const ink = INK[tone];
+  const centered = align === 'center';
 
   const content = (
     <View className="p-space-5">
-      <View className="mb-space-3 flex-row items-center gap-space-3">
+      <View className={`mb-space-3 items-center gap-space-3 ${centered ? 'flex-col' : 'flex-row'}`}>
         {index && (
           <View
             className={`h-[28px] min-w-[44px] items-center justify-center rounded-pill border px-space-3 ${INDEX[tone]}`}
@@ -46,16 +49,29 @@ export function ContentCard({ title, body, index, icon, tone = 'glass', footer }
           </View>
         )}
         {icon && <Icon name={icon} size={26} className={ink} />}
-        <Text className={`type-heading flex-1 ${ink}`} accessibilityRole="header">
+        <Text
+          className={`type-heading ${centered ? 'text-center' : 'flex-1'} ${ink}`}
+          accessibilityRole="header"
+        >
           {title}
         </Text>
       </View>
       {body && (
-        <Text className={`type-body-sm ${ink} ${tone === 'charcoal' ? 'opacity-80' : 'opacity-90'}`}>
+        <Text
+          className={`type-body-sm ${centered ? 'text-center' : ''} ${ink} ${tone === 'charcoal' ? 'opacity-80' : 'opacity-90'}`}
+        >
           {body}
         </Text>
       )}
-      {footer}
+      {/* Button aligns itself to flex-start; centred, the inner wrapper shrinks to the footer's
+          width and is what gets centred (same trick as EmptyState). */}
+      {centered && footer ? (
+        <View className="items-center">
+          <View>{footer}</View>
+        </View>
+      ) : (
+        footer
+      )}
     </View>
   );
 

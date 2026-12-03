@@ -119,6 +119,9 @@ export function Gallery() {
               <Button variant="secondary">Cancel</Button>
               <Button variant="ghost">Skip</Button>
             </Row>
+            <Button variant="danger" block>
+              Sign out
+            </Button>
             <Row>
               <Button size="sm" variant="secondary">
                 Small
@@ -359,6 +362,19 @@ export function Gallery() {
               index="02"
               title="Safety first"
               body="Only verified @ucsd.edu students can see rides."
+            />
+            <ContentCard
+              align="center"
+              icon="plane-depart"
+              title="No rides shared for this direction yet"
+              body="Post yours so classmates can tag along!"
+              footer={
+                <View className="mt-space-4">
+                  <Button variant="sky" icon="plus">
+                    Post a ride
+                  </Button>
+                </View>
+              }
             />
           </Section>
 

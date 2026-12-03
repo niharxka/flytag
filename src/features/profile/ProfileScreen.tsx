@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useIsGuest, useSession, useSignOut } from '@/features/auth';
 import { errorMessage } from '@/lib/errors';
 import { useThemeColors, useThemeMode } from '@/theme/useThemeMode';
-import { AppHeader, Avatar, Backdrop, Button, EmptyState, IconButton, Menu, SegmentedControl, Tag } from '@/ui';
+import { Avatar, Backdrop, Button, EmptyState, IconButton, Menu, SegmentedControl, Tag } from '@/ui';
 
 import { useAvatarUrl, useMyProfile } from './profile.hooks';
 
@@ -43,13 +43,11 @@ export function ProfileScreen() {
     <Backdrop>
       <SafeAreaView className="flex-1" edges={['top']}>
         <ScrollView contentContainerClassName="pb-[140px]">
-          <AppHeader
-            title="Profile"
-            inset
-            trailing={
-              p ? <IconButton icon="pencil" label="Edit profile" variant="glass" onPress={edit} /> : null
-            }
-          />
+          {/* No title: the tab bar already says Profile. The edit pencil keeps its top-right spot,
+              and the row keeps its height so the avatar doesn't jump up while the profile loads. */}
+          <View className="min-h-control-md flex-row justify-end px-space-5 pb-space-4 pt-space-6">
+            {p && <IconButton icon="pencil" label="Edit profile" variant="glass" onPress={edit} />}
+          </View>
           {guest ? (
             <View className="gap-space-5 px-space-4">
               <EmptyState
@@ -104,7 +102,7 @@ export function ProfileScreen() {
                   Open component gallery
                 </Button>
               )}
-              <Button variant="ghost" block loading={signOut.isPending} onPress={() => signOut.mutate()}>
+              <Button variant="danger" block loading={signOut.isPending} onPress={() => signOut.mutate()}>
                 Sign out
               </Button>
             </View>

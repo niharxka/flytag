@@ -88,8 +88,9 @@ export function RideList({ direction, onPostRide, bottomInset }: Props) {
         <View className="p-space-4">
           <ContentCard
             icon={direction === 'to_campus' ? 'plane-land' : 'plane-depart'}
-            title="No rides yet for this direction"
-            body="Post one and classmates heading the same way can tag along."
+            title="No rides shared for this direction yet"
+            body="Post yours so classmates can tag along!"
+            align="center"
             footer={
               <View className="mt-space-4">
                 <Button variant="sky" icon="plus" onPress={onPostRide}>
