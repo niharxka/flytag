@@ -25,7 +25,7 @@ Each feature lists behaviour, states, and acceptance criteria (AC). "Empty / loa
 - **AC:** a signed-in user can't reach `(app)` routes until onboarded (guests can, read-only); onboarding can't finish without a valid phone. **Decided 2026-12-02:** no share switch (numbers always reach co-riders in an active ride, never anyone else; `always_share_phone` migration) and rider tags (Networking / FlyPal) are removed from the app for now (the `intent` columns stay, unused).
 
 ### 9.4 Rides list (03)
-- Header (stacked): "UCSD" top left, sitting right on top of the title like "YOUR RIDES" / "Chats"; theme button and avatar on the right; title "From Campus" / "To Campus" at title-xl, one line, full width.
+- Header: "UCSD" right on top of the title "From Campus" / "To Campus" (title-lg, 32 px, so it fits beside the buttons), theme button and avatar on the same row.
 - SegmentedControl: "To airport" (plane-depart) / "To campus" (plane-land); selection persists across sessions.
 - RideCard: label `Meet at` over `11:00 AM` (no date: the day header above says it) (the meet time, not a flight time), AvatarStack, `3 of 4 seats open` (seats left) or `Full` (go tag). Rides I'm in use `highlight`. Sorted soonest first; rides that departed > 15 min ago hidden.
 - Sticky day separators **[DECIDE]** (helpful once there are many rides).

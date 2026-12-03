@@ -44,7 +44,8 @@ export function RidesScreen() {
           // The direction is what changes when you flip the toggle, so it's the big word.
           eyebrow="UCSD"
           title={direction === 'to_airport' ? 'From Campus' : 'To Campus'}
-          stacked
+          // lg, not xl: small enough to share the row with the theme button and avatar.
+          titleSize="lg"
           trailing={
             <View className="flex-row items-center gap-space-2">
               {/* The icon shows where the tap takes you: moon → dark, sun → light. */}

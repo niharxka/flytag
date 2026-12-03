@@ -18,17 +18,18 @@ type Props = {
   /** More room above and left of the title, for tab screens whose content doesn't need to line up with it. */
   inset?: boolean;
   /**
-   * Buttons on a row of their own, with the title underneath at full width. For long titles
-   * ("From Campus", "Meet at 11:45 AM"): beside the buttons there's only ~230 px, so they'd be
-   * cut off or squeezed; full width fits them on one line.
+   * Back button and actions on a row of their own, with eyebrow and title underneath at full
+   * width. For titles too long to share a row with buttons, like "Meet at 11:45 AM".
    */
   stacked?: boolean;
   /**
-   * Stacked headers only. 'xl' (title-xl, 44 px) fits ~340 px of text: "From Campus" is 295. Use
-   * 'md' (title, 28 px) for longer titles like "Meet at 11:45 AM".
+   * xl (44 px) for short titles ("Chats"). lg (32 px) fits ~220 px, the room left beside the
+   * Rides tab's two buttons: "From Campus" is 214. md (28 px) for long stacked titles.
    */
-  titleSize?: 'xl' | 'md';
+  titleSize?: 'xl' | 'lg' | 'md';
 };
+
+const TITLE = { xl: 'type-title-xl', lg: 'type-title-lg', md: 'type-title' } as const;
 
 /** Screen header: eyebrow + title on the left, the user's avatar (or a custom action) on the right. */
 export function AppHeader({
@@ -53,12 +54,12 @@ export function AppHeader({
     ) : (
       <Avatar name={userName} src={userPhoto} size={48} onPress={onProfile} buttonLabel="Open profile" />
     );
-  const eyebrowText = eyebrow && <Text className="type-label mb-space-1 text-ink-muted">{eyebrow}</Text>;
-
-  if (stacked) {
-    const titleText = (
+  // Eyebrow right on top of the title (mb-space-1), the same in every layout.
+  const heading = (
+    <View className="min-w-0 flex-1">
+      {eyebrow && <Text className="type-label mb-space-1 text-ink-muted">{eyebrow}</Text>}
       <Text
-        className={`${titleSize === 'xl' ? 'type-title-xl' : 'type-title'} text-ink`}
+        className={`${TITLE[titleSize]} text-ink`}
         accessibilityRole="header"
         maxFontSizeMultiplier={1.2}
         numberOfLines={1}
@@ -66,30 +67,17 @@ export function AppHeader({
       >
         {title}
       </Text>
-    );
-    // No back button: the eyebrow shares the buttons' row, sitting on its bottom edge, so it
-    // lands right on top of the title (same spacing as the plain header: "YOUR RIDES" / "Chats").
-    if (!back) {
-      return (
-        <View className={`pb-space-4 ${padding}`}>
-          <View className="flex-row items-end justify-between gap-space-4">
-            {eyebrowText ?? <View />}
-            {end}
-          </View>
-          {titleText}
-        </View>
-      );
-    }
+    </View>
+  );
+
+  if (stacked) {
     return (
       <View className={`gap-space-3 pb-space-4 ${padding}`}>
         <View className="min-h-control-md flex-row items-center justify-between gap-space-4">
-          {back}
+          {back ?? <View />}
           {end}
         </View>
-        <View>
-          {eyebrowText}
-          {titleText}
-        </View>
+        {heading}
       </View>
     );
   }
@@ -98,18 +86,7 @@ export function AppHeader({
     <View className={`flex-row items-end justify-between gap-space-4 pb-space-4 ${padding}`}>
       <View className="min-w-0 flex-1 flex-row items-center gap-space-3">
         {back}
-        <View className="min-w-0 flex-1">
-          {eyebrowText}
-          <Text
-            className="type-title-xl text-ink"
-            accessibilityRole="header"
-            maxFontSizeMultiplier={1.2}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-          >
-            {title}
-          </Text>
-        </View>
+        {heading}
       </View>
       {end}
     </View>

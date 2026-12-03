@@ -132,6 +132,12 @@ export const type = {
     "lineHeight": 46,
     "letterSpacing": -1.1
   },
+  "titleLg": {
+    "fontFamily": "OpenSauceOne-ExtraBold",
+    "fontSize": 32,
+    "lineHeight": 36,
+    "letterSpacing": -0.8
+  },
   "title": {
     "fontFamily": "OpenSauceOne-Bold",
     "fontSize": 28,

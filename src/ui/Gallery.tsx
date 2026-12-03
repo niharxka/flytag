@@ -417,7 +417,7 @@ export function Gallery() {
               />
             </Phone>
             <Phone>
-              <AppHeader eyebrow="UCSD" title="From Campus" stacked userName="Niharika" />
+              <AppHeader eyebrow="UCSD" title="From Campus" titleSize="lg" userName="Niharika" />
             </Phone>
           </Section>
 
