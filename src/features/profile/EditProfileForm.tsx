@@ -26,9 +26,9 @@ import {
   type EditProfile,
   type EditProfileInput,
 } from './profile.schemas';
-import { IntentField, PhoneFields } from './ProfileFields';
+import { PhoneField } from './ProfileFields';
 
-/** Edit profile (§9.9): photo, name, home, tag and phone. Loads your details first. */
+/** Edit profile (§9.9): photo, name, home and phone. Loads your details first. */
 export function EditProfileForm({ userId }: { userId: string }) {
   const c = useThemeColors();
   const profile = useMyProfile(userId);
@@ -68,9 +68,7 @@ function Form({ userId, profile, priv }: { userId: string; profile: Profile; pri
       homeChoice: profile.collegeId ?? (profile.homeLabel ? CUSTOM_HOME : ''),
       homeLabel: profile.homeLabel ?? '',
       savedAreas: withCurrentArea(priv.savedAreas, profile.homeLabel),
-      intent: profile.intent ?? 'none',
       phone: priv.phone ?? '',
-      sharePhone: priv.sharePhone,
     },
   });
   // The Home picker edits three form values at once, so it takes them as plain props.
@@ -172,26 +170,13 @@ function Form({ userId, profile, priv }: { userId: string; profile: Profile; pri
 
           <Controller
             control={control}
-            name="intent"
-            render={({ field }) => <IntentField value={field.value} onChange={field.onChange} />}
-          />
-
-          <Controller
-            control={control}
             name="phone"
-            render={({ field: phone }) => (
-              <Controller
-                control={control}
-                name="sharePhone"
-                render={({ field: share }) => (
-                  <PhoneFields
-                    phone={phone.value}
-                    onPhoneChange={phone.onChange}
-                    sharePhone={share.value}
-                    onShareChange={share.onChange}
-                    error={formState.errors.phone?.message}
-                  />
-                )}
+            render={({ field }) => (
+              <PhoneField
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                error={formState.errors.phone?.message}
               />
             )}
           />

@@ -10,11 +10,6 @@ import type { Ride, RideMember } from './rides.api';
 import { useRideMembers, useRiderContact } from './rides.hooks';
 import { formatSeats } from './rides.logic';
 
-const INTENT_TAG = {
-  networking: { label: 'Networking', tone: 'sky' },
-  flypal: { label: 'FlyPal', tone: 'deep' },
-} as const;
-
 function MemberRow({
   member,
   canCall,
@@ -43,7 +38,6 @@ function MemberRow({
             .join(' · ') || undefined
         }
         src={photo.data}
-        tag={member.intent ? INTENT_TAG[member.intent] : undefined}
         phoneShared={member.phoneShared}
         // Only co-riders can call, and never yourself.
         showCall={canCall && !member.isMe}

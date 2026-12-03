@@ -9,11 +9,6 @@ import { AppHeader, Avatar, Backdrop, Button, EmptyState, IconButton, Menu, Segm
 
 import { useAvatarUrl, useMyProfile } from './profile.hooks';
 
-const INTENT_TAG = {
-  networking: { label: 'Networking', tone: 'sky' },
-  flypal: { label: 'FlyPal', tone: 'deep' },
-} as const;
-
 // Guests can still pick a theme: it lives on the device, not the account.
 function ThemePicker() {
   const { theme, setTheme } = useThemeMode();
@@ -86,7 +81,6 @@ export function ProfileScreen() {
                 </Text>
                 <View className="flex-row gap-space-2">
                   {p.homeName && <Tag tone="glass" icon="pin" label={p.homeName} />}
-                  {p.intent && <Tag tone={INTENT_TAG[p.intent].tone} label={INTENT_TAG[p.intent].label} />}
                 </View>
               </View>
               <Menu

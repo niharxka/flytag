@@ -30,7 +30,6 @@ import {
   type Ride,
   type RideCursor,
   type RideOutcome,
-  type RiderIntent,
 } from './rides.api';
 import type { PostRide } from './rides.schemas';
 
@@ -111,7 +110,7 @@ export function useJoinRide(rideId: string) {
   const queryClient = useQueryClient();
   const refresh = useRefreshRides();
   return useMutation({
-    mutationFn: (intent: RiderIntent | null) => joinRide(rideId, intent),
+    mutationFn: () => joinRide(rideId),
     onMutate: async () => {
       const key = ridesKeys.detail(rideId);
       await queryClient.cancelQueries({ queryKey: key });
@@ -120,7 +119,7 @@ export function useJoinRide(rideId: string) {
         queryClient.setQueryData<Ride>(key, { ...before, seatsTaken: before.seatsTaken + 1, isMember: true });
       return { before };
     },
-    onError: (_err, _intent, context) => {
+    onError: (_err, _vars, context) => {
       if (context?.before) queryClient.setQueryData(ridesKeys.detail(rideId), context.before);
     },
     onSettled: refresh,

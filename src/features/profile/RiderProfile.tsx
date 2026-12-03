@@ -8,11 +8,6 @@ import { AppHeader, Avatar, Backdrop, EmptyState, Tag } from '@/ui';
 
 import { useAvatarUrl, useProfile } from './profile.hooks';
 
-const INTENT_TAG = {
-  networking: { label: 'Networking', tone: 'sky' },
-  flypal: { label: 'FlyPal', tone: 'deep' },
-} as const;
-
 /** Someone else's profile, opened from a ride's riders panel (§9.6). Public fields only. */
 export function RiderProfile({ userId }: { userId: string }) {
   const c = useThemeColors();
@@ -41,7 +36,6 @@ export function RiderProfile({ userId }: { userId: string }) {
             </Text>
             <View className="flex-row flex-wrap justify-center gap-space-2">
               {p.homeName && <Tag tone="glass" icon="pin" label={p.homeName} />}
-              {p.intent && <Tag tone={INTENT_TAG[p.intent].tone} label={INTENT_TAG[p.intent].label} />}
             </View>
           </View>
         )}

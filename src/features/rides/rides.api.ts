@@ -26,16 +26,12 @@ export type Ride = {
   cancelled: boolean;
 };
 
-/** Where the next page starts: the last ride of the previous page. */
-export type RiderIntent = Database['public']['Enums']['rider_intent'];
-
 /** A person in a ride, as the riders panel shows them. */
 export type RideMember = {
   userId: string;
   displayName: string;
   home: string | null;
   avatarPath: string | null;
-  intent: RiderIntent | null;
   isHost: boolean;
   /** They share a phone with co-riders. Never the number itself (see getRiderContact). */
   phoneShared: boolean;
@@ -179,16 +175,15 @@ export async function listRideMembers(rideId: string): Promise<RideMember[]> {
     displayName: m.display_name,
     home: m.home,
     avatarPath: m.avatar_path,
-    intent: m.intent,
     isHost: m.role === 'host',
     phoneShared: m.phone_shared,
     isMe: m.is_me,
   }));
 }
 
-/** Take a seat with the tag chosen for this ride. Fails with RIDE_FULL if the last seat just went. */
-export async function joinRide(rideId: string, intent: RiderIntent | null): Promise<void> {
-  const { error } = await supabase.rpc('join_ride', { p_ride_id: rideId, p_intent: intent ?? undefined });
+/** Take a seat. Fails with RIDE_FULL if the last seat just went. */
+export async function joinRide(rideId: string): Promise<void> {
+  const { error } = await supabase.rpc('join_ride', { p_ride_id: rideId });
   if (error) throw error;
 }
 

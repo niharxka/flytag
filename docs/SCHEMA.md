@@ -31,6 +31,7 @@
 | `20261120000003_ride_outcomes.sql` | `ride_outcomes` ("Did you ride together?" + optional total fare, one per rider per ride), `record_ride_outcome()`, `pending_ride_outcome()` |
 | `20261120000004_analytics_views.sql` | `analytics` schema (not exposed to the API): `signups_by_source`, `ride_results`, `rides_weekly`, `monthly_active`, `retention_monthly` |
 | `20261120000005_guest_meet_spot.sql` | `guest_ride.meet_spot`: signed-out visitors see where to meet (still no names, notes or fare) |
+| `20261202000001_always_share_phone.sql` | `profile_private.share_phone` switched on for everyone and defaults to true (phone is required; co-riders always reach each other; `get_rider_contact` rules unchanged) |
 
 ## 1. The diagram
 

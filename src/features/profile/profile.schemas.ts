@@ -1,18 +1,18 @@
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 import { z } from 'zod';
 
-export const INTENTS = ['none', 'networking', 'flypal'] as const;
-export type IntentChoice = (typeof INTENTS)[number];
-
 /** Value of the home picker when the rider chose "Somewhere else" instead of a college. */
 export const CUSTOM_HOME = 'custom';
 
-/** Optional phone, typed any common way ("858 555 0100", "+1 (858)…"), stored as E.164. */
+/**
+ * Required phone, typed any common way ("858 555 0100", "+1 (858)…"), stored as E.164.
+ * Co-riders call each other at the meet spot, so every rider needs one (§9.3).
+ */
 const phoneSchema = z
   .string()
   .trim()
+  .min(1, { error: 'Add your phone number.' })
   .transform((raw, ctx) => {
-    if (raw === '') return undefined;
     // Students without a +country code are almost always US numbers.
     const parsed = parsePhoneNumberFromString(raw, 'US');
     if (!parsed?.isValid()) {
@@ -66,14 +66,7 @@ function toHome<T extends { homeChoice: string; homeLabel: string; savedAreas: s
   };
 }
 
-const sharedFields = {
-  ...homeFields,
-  intent: z.enum(INTENTS),
-  phone: phoneSchema,
-  sharePhone: z.boolean(),
-};
-const phoneToShare = (v: { sharePhone: boolean; phone?: string }) => !v.sharePhone || Boolean(v.phone);
-const phoneToShareIssue = { path: ['phone'], error: 'Add a number to share it.' };
+const sharedFields = { ...homeFields, phone: phoneSchema };
 
 /** Answers to "How did you hear about FlyTag?", in the order shown (matches the heard_from enum). */
 export const HEARD_FROM = ['instagram', 'whatsapp', 'friend', 'flyer', 'org', 'other'] as const;
@@ -81,7 +74,6 @@ export type HeardFrom = (typeof HEARD_FROM)[number];
 
 export const onboardingSchema = z
   .object({ ...sharedFields, heardFrom: z.enum(HEARD_FROM).nullable() })
-  .refine(phoneToShare, phoneToShareIssue)
   .transform(toHome);
 
 export const editProfileSchema = z
@@ -93,7 +85,6 @@ export const editProfileSchema = z
       .max(30, { error: 'Keep it to 30 characters.' }),
     ...sharedFields,
   })
-  .refine(phoneToShare, phoneToShareIssue)
   .transform(toHome);
 
 export type OnboardingInput = z.input<typeof onboardingSchema>;

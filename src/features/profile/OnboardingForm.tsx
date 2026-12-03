@@ -9,9 +9,9 @@ import { AppHeader, Backdrop, Button, KeyboardScrollView } from '@/ui';
 import { HomeLocationField } from './HomeLocationField';
 import { useCompleteOnboarding } from './profile.hooks';
 import { onboardingSchema, type Onboarding, type OnboardingInput } from './profile.schemas';
-import { HeardFromField, IntentField, PhoneFields } from './ProfileFields';
+import { HeardFromField, PhoneField } from './ProfileFields';
 
-/** Screen 02c (§9.3): home (required: a college or somewhere else), tag and phone (optional). */
+/** Screen 02c (§9.3): home (a college or somewhere else) and phone, both required. */
 export function OnboardingForm({ userId }: { userId: string }) {
   const complete = useCompleteOnboarding(userId);
   const { control, handleSubmit, formState } = useForm<OnboardingInput, unknown, Onboarding>({
@@ -20,9 +20,7 @@ export function OnboardingForm({ userId }: { userId: string }) {
       homeChoice: '',
       homeLabel: '',
       savedAreas: [],
-      intent: 'none',
       phone: '',
-      sharePhone: false,
       heardFrom: null,
     },
   });
@@ -60,26 +58,13 @@ export function OnboardingForm({ userId }: { userId: string }) {
 
           <Controller
             control={control}
-            name="intent"
-            render={({ field }) => <IntentField value={field.value} onChange={field.onChange} />}
-          />
-
-          <Controller
-            control={control}
             name="phone"
-            render={({ field: phone }) => (
-              <Controller
-                control={control}
-                name="sharePhone"
-                render={({ field: share }) => (
-                  <PhoneFields
-                    phone={phone.value}
-                    onPhoneChange={phone.onChange}
-                    sharePhone={share.value}
-                    onShareChange={share.onChange}
-                    error={formState.errors.phone?.message}
-                  />
-                )}
+            render={({ field }) => (
+              <PhoneField
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                error={formState.errors.phone?.message}
               />
             )}
           />

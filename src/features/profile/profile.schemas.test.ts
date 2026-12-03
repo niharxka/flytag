@@ -4,9 +4,7 @@ const base = {
   homeChoice: 'c1',
   homeLabel: '',
   savedAreas: [] as string[],
-  intent: 'none' as const,
-  phone: '',
-  sharePhone: false,
+  phone: '858 534 2230',
   heardFrom: null,
 };
 
@@ -61,8 +59,10 @@ describe('onboardingSchema', () => {
     });
     expect(r.error?.issues[0].message).toMatch(/Remove one first/);
   });
-  it('treats a blank phone as none', () => {
-    expect(onboardingSchema.parse(base).phone).toBeUndefined();
+  it('requires a phone', () => {
+    expect(onboardingSchema.safeParse({ ...base, phone: '  ' }).error?.issues[0].message).toBe(
+      'Add your phone number.',
+    );
   });
   it('stores US numbers as E.164', () => {
     expect(onboardingSchema.parse({ ...base, phone: '(858) 534-2230' }).phone).toBe('+18585342230');
@@ -70,13 +70,12 @@ describe('onboardingSchema', () => {
   it('rejects numbers that cannot exist', () => {
     expect(onboardingSchema.safeParse({ ...base, phone: '123' }).success).toBe(false);
   });
-  it('won’t share a phone that isn’t there', () => {
-    const r = onboardingSchema.safeParse({ ...base, sharePhone: true });
-    expect(r.error?.issues[0].message).toBe('Add a number to share it.');
-  });
 });
 
 describe('editProfileSchema', () => {
+  it('requires a phone too', () => {
+    expect(editProfileSchema.safeParse({ ...base, displayName: 'Nia', phone: '' }).success).toBe(false);
+  });
   it('requires a display name, trimmed, up to 30', () => {
     expect(editProfileSchema.safeParse({ ...base, displayName: '   ' }).success).toBe(false);
     expect(editProfileSchema.safeParse({ ...base, displayName: 'x'.repeat(31) }).success).toBe(false);
