@@ -5,6 +5,10 @@ const { View } = require('react-native');
 
 const identity = (v) => v;
 
+// Layout animation presets (FadeIn.duration(200).easing(...)) only matter on a device; here any
+// chain of builder calls returns the same inert object.
+const builder = new Proxy({}, { get: () => () => builder });
+
 module.exports = {
   __esModule: true,
   default: { View, createAnimatedComponent: identity },
@@ -18,4 +22,9 @@ module.exports = {
   withDelay: (_ms, v) => v,
   withSequence: (...steps) => steps[steps.length - 1],
   Easing: { bezier: () => identity, out: identity, quad: identity },
+  cubicBezier: () => 'ease-out',
+  FadeIn: builder,
+  FadeOut: builder,
+  LinearTransition: builder,
+  ReduceMotion: { System: 'system', Always: 'always', Never: 'never' },
 };

@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Platform, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatRideDate, formatRideTime, RIDE_TZ, withRideTime } from '@/lib/dates';
@@ -12,7 +13,10 @@ import { spacing } from '@/theme/tokens';
 import {
   Button,
   DateTimeField,
+  fadeIn,
+  fadeOut,
   KeyboardScrollView,
+  reflow,
   RideCard,
   SeatStepper,
   SegmentedControl,
@@ -26,6 +30,8 @@ import { useRidesUi } from './rides.store';
 
 const DIRECTIONS = ['to_airport', 'to_campus'] as const;
 const DAY_MS = 86_400_000;
+// The form's own gap (gap-space-4), repeated inside the group that slides as one block.
+const GROUP_GAP = { gap: spacing.space4 };
 
 /**
  * Screen 04 (§9.5), shown as a native form sheet over the Rides tab. With `ride`, the same form
@@ -139,143 +145,154 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
           />
         )}
       />
-      <Controller
-        control={control}
-        name="time"
-        render={({ field }) => (
-          <DateTimeField
-            label={direction === 'to_airport' ? 'Leave campus at' : 'Meet at SAN at'}
-            mode="time"
-            value={field.value}
-            onChange={field.onChange}
-            format={formatRideTime}
-            timeZoneName={RIDE_TZ}
-            error={formState.errors.time?.message}
-            required
-          />
-        )}
-      />
-
-      <Controller
-        control={control}
-        name="seatsMax"
-        render={({ field }) => (
-          <View className="min-h-control-md flex-row items-center justify-between">
-            <View>
-              {/* Always set (the stepper starts at 4), but required all the same: marked to match. */}
-              <Text className="type-body-sm font-600 text-ink" aria-hidden>
-                Max riders *
-              </Text>
-              <Text className="type-body-sm text-ink-muted">Including you</Text>
-            </View>
-            <SeatStepper
-              label="Max riders"
+      {/* Everything below the date field slides when its picker opens or closes (iOS), and
+          when "Ride together instead?" appears, instead of jumping by the picker's height. */}
+      <Animated.View layout={reflow}>
+        <Controller
+          control={control}
+          name="time"
+          render={({ field }) => (
+            <DateTimeField
+              label={direction === 'to_airport' ? 'Leave campus at' : 'Meet at SAN at'}
+              mode="time"
               value={field.value}
               onChange={field.onChange}
-              min={Math.max(2, ride?.seatsTaken ?? 1)}
-              max={6}
+              format={formatRideTime}
+              timeZoneName={RIDE_TZ}
+              error={formState.errors.time?.message}
+              required
             />
-          </View>
-        )}
-      />
+          )}
+        />
+      </Animated.View>
+
+      <Animated.View layout={reflow}>
+        <Controller
+          control={control}
+          name="seatsMax"
+          render={({ field }) => (
+            <View className="min-h-control-md flex-row items-center justify-between">
+              <View>
+                {/* Always set (the stepper starts at 4), but required all the same: marked to match. */}
+                <Text className="type-body-sm font-600 text-ink" aria-hidden>
+                  Max riders *
+                </Text>
+                <Text className="type-body-sm text-ink-muted">Including you</Text>
+              </View>
+              <SeatStepper
+                label="Max riders"
+                value={field.value}
+                onChange={field.onChange}
+                min={Math.max(2, ride?.seatsTaken ?? 1)}
+                max={6}
+              />
+            </View>
+          )}
+        />
+      </Animated.View>
 
       {nearby.data && nearby.data.length > 0 && (
-        <View className="gap-space-2 rounded-lg bg-sky-soft p-space-4">
-          <Text className="type-heading text-ink">Ride together instead?</Text>
-          <Text className="type-body-sm text-ink-muted">
-            {nearby.data.length === 1 ? 'A ride' : 'These rides'} near that time still{' '}
-            {nearby.data.length === 1 ? 'has' : 'have'} seats. Joining saves everyone money.
-          </Text>
-          {nearby.data.map((ride) => (
-            <RideCard
-              key={ride.id}
-              date={`${formatRideDate(ride.departAt)} · Meet at`}
-              time={formatRideTime(ride.departAt)}
-              seatsTaken={ride.seatsTaken}
-              seatsMax={ride.seatsMax}
-              riders={ride.riderNames}
-              direction={ride.direction === 'to_campus' ? 'to-campus' : 'to-airport'}
-              onPress={() => router.replace({ pathname: '/rides/[rideId]', params: { rideId: ride.id } })}
+        // Fades in where it lands; the fields below make room by sliding (reflow).
+        <Animated.View entering={fadeIn()} exiting={fadeOut()} layout={reflow}>
+          <View className="gap-space-2 rounded-lg bg-sky-soft p-space-4">
+            <Text className="type-heading text-ink">Ride together instead?</Text>
+            <Text className="type-body-sm text-ink-muted">
+              {nearby.data.length === 1 ? 'A ride' : 'These rides'} near that time still{' '}
+              {nearby.data.length === 1 ? 'has' : 'have'} seats. Joining saves everyone money.
+            </Text>
+            {nearby.data.map((ride) => (
+              <RideCard
+                key={ride.id}
+                date={`${formatRideDate(ride.departAt)} · Meet at`}
+                time={formatRideTime(ride.departAt)}
+                seatsTaken={ride.seatsTaken}
+                seatsMax={ride.seatsMax}
+                riders={ride.riderNames}
+                direction={ride.direction === 'to_campus' ? 'to-campus' : 'to-airport'}
+                onPress={() => router.replace({ pathname: '/rides/[rideId]', params: { rideId: ride.id } })}
+              />
+            ))}
+          </View>
+        </Animated.View>
+      )}
+
+      <Animated.View layout={reflow} style={GROUP_GAP}>
+        <Controller
+          control={control}
+          name="estTotalCostCents"
+          render={({ field }) => (
+            <TextField
+              label="Estimated total fare"
+              placeholder="$48"
+              hint="Riders see their share."
+              error={formState.errors.estTotalCostCents?.message}
+              required
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              keyboardType="decimal-pad"
             />
-          ))}
-        </View>
-      )}
+          )}
+        />
+        <Controller
+          control={control}
+          name="meetSpot"
+          render={({ field }) => (
+            <TextField
+              label="Meet spot"
+              placeholder="Suggest a location"
+              hint={direction === 'to_airport' ? 'e.g. Sixth market' : 'e.g. Terminal 2 baggage claim'}
+              error={formState.errors.meetSpot?.message}
+              required
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              maxLength={80}
+              returnKeyType="done"
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="notes"
+          render={({ field }) => (
+            <TextField
+              // No asterisk: the only optional field.
+              label="Notes"
+              placeholder="Luggage, flight number, anything riders should know"
+              error={formState.errors.notes?.message}
+              value={field.value}
+              onChangeText={field.onChange}
+              maxLength={280}
+              returnKeyType="done"
+            />
+          )}
+        />
 
-      <Controller
-        control={control}
-        name="estTotalCostCents"
-        render={({ field }) => (
-          <TextField
-            label="Estimated total fare"
-            placeholder="$48"
-            hint="Riders see their share."
-            error={formState.errors.estTotalCostCents?.message}
-            required
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            keyboardType="decimal-pad"
-          />
+        {!editing && (
+          <Text className="type-body-sm text-ink-muted">
+            Your phone number will be shared with riders who join your ride, so you can find each other.
+          </Text>
         )}
-      />
-      <Controller
-        control={control}
-        name="meetSpot"
-        render={({ field }) => (
-          <TextField
-            label="Meet spot"
-            placeholder="Suggest a location"
-            hint={direction === 'to_airport' ? 'e.g. Sixth market' : 'e.g. Terminal 2 baggage claim'}
-            error={formState.errors.meetSpot?.message}
-            required
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            maxLength={80}
-            returnKeyType="done"
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="notes"
-        render={({ field }) => (
-          <TextField
-            // No asterisk: the only optional field.
-            label="Notes"
-            placeholder="Luggage, flight number, anything riders should know"
-            error={formState.errors.notes?.message}
-            value={field.value}
-            onChangeText={field.onChange}
-            maxLength={280}
-            returnKeyType="done"
-          />
-        )}
-      />
 
-      {!editing && (
-        <Text className="type-body-sm text-ink-muted">
-          Your phone number will be shared with riders who join your ride, so you can find each other.
-        </Text>
-      )}
-
-      {saving.error && (
-        <Text className="type-body-sm text-danger" accessibilityRole="alert">
-          {errorMessage(saving.error)}
-        </Text>
-      )}
-      <View className="flex-row gap-space-3 pt-space-2">
-        <View className="flex-1">
-          <Button variant="ghost" block onPress={() => router.back()}>
-            Cancel
-          </Button>
+        {saving.error && (
+          <Text className="type-body-sm text-danger" accessibilityRole="alert">
+            {errorMessage(saving.error)}
+          </Text>
+        )}
+        <View className="flex-row gap-space-3 pt-space-2">
+          <View className="flex-1">
+            <Button variant="ghost" block onPress={() => router.back()}>
+              Cancel
+            </Button>
+          </View>
+          <View className="flex-1">
+            <Button variant="primary" block loading={saving.isPending} onPress={() => onSubmit()}>
+              {editing ? 'Save changes' : 'Post ride'}
+            </Button>
+          </View>
         </View>
-        <View className="flex-1">
-          <Button variant="primary" block loading={saving.isPending} onPress={() => onSubmit()}>
-            {editing ? 'Save changes' : 'Post ride'}
-          </Button>
-        </View>
-      </View>
+      </Animated.View>
     </KeyboardScrollView>
   );
 }

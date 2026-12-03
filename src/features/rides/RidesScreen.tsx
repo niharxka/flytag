@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useIsGuest, useRequireSignIn, useSession } from '@/features/auth';
@@ -8,7 +9,18 @@ import { useAvatarUrl, useMyProfile } from '@/features/profile';
 import { formatRideDateTime } from '@/lib/dates';
 import { size, spacing } from '@/theme/tokens';
 import { useThemeMode } from '@/theme/useThemeMode';
-import { AppHeader, Avatar, Backdrop, Fab, IconButton, SegmentedControl, TAB_BAR_HEIGHT } from '@/ui';
+import {
+  AppHeader,
+  Avatar,
+  Backdrop,
+  Fab,
+  fadeIn,
+  fadeOut,
+  IconButton,
+  reflow,
+  SegmentedControl,
+  TAB_BAR_HEIGHT,
+} from '@/ui';
 
 import { RideList } from './RideList';
 import { RideOutcomePrompt } from './RideOutcomePrompt';
@@ -56,7 +68,12 @@ export function RidesScreen() {
                 onPress={toggleTheme}
               />
               {guest ? (
-                <IconButton icon="user" label="Sign in" variant="glass" onPress={() => router.push('/welcome')} />
+                <IconButton
+                  icon="user"
+                  label="Sign in"
+                  variant="glass"
+                  onPress={() => router.push('/welcome')}
+                />
               ) : (
                 <Avatar
                   name={profile.data?.displayName}
@@ -70,15 +87,23 @@ export function RidesScreen() {
           }
         />
         {pendingRide && (
-          <View className="px-space-4 pb-space-3">
+          // Arrives after the screen (it waits on a query) and leaves on "Not now" or an answer:
+          // it fades, and the toggle and list below slide (reflow) rather than jump. Keyed by
+          // ride, so answering one and getting the next reads as one card leaving, one arriving.
+          <Animated.View
+            key={pendingRide.id}
+            entering={fadeIn(240)}
+            exiting={fadeOut(160)}
+            style={{ paddingHorizontal: spacing.space4, paddingBottom: spacing.space3 }}
+          >
             <RideOutcomePrompt
               ride={pendingRide}
               eyebrow={`Your ride on ${formatRideDateTime(pendingRide.departAt)}`}
               onDismiss={() => setDismissedId(pendingRide.id)}
             />
-          </View>
+          </Animated.View>
         )}
-        <View className="px-space-4">
+        <Animated.View layout={reflow} style={{ paddingHorizontal: spacing.space4 }}>
           <SegmentedControl
             label="Direction"
             options={[
@@ -88,12 +113,14 @@ export function RidesScreen() {
             value={DIRECTIONS.indexOf(direction)}
             onChange={(i) => setDirection(DIRECTIONS[i])}
           />
-        </View>
-        <RideList
-          direction={direction}
-          onPostRide={postRide}
-          bottomInset={fabBottom + size.controlLg + spacing.space4}
-        />
+        </Animated.View>
+        <Animated.View layout={reflow} style={{ flex: 1 }}>
+          <RideList
+            direction={direction}
+            onPostRide={postRide}
+            bottomInset={fabBottom + size.controlLg + spacing.space4}
+          />
+        </Animated.View>
       </SafeAreaView>
       <View
         className="absolute left-0 right-0 items-center"

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { errorMessage } from '@/lib/errors';
-import { Button, GlassView, IconButton, TextField } from '@/ui';
+import { spacing } from '@/theme/tokens';
+import { Button, fadeIn, GlassView, IconButton, TextField } from '@/ui';
 
 import type { Ride } from './rides.api';
 import { useRecordRideOutcome } from './rides.hooks';
@@ -50,11 +52,15 @@ export function RideOutcomePrompt({ ride, eyebrow, onDismiss }: Props) {
       </View>
 
       {askFare ? (
-        <>
+        // The fare step fades in, 60 ms late so the card's change in height leads and the new
+        // content follows. No fade-out for the buttons: two layers fading over each other muddies.
+        <Animated.View entering={fadeIn(180, 60)} style={{ gap: spacing.space3 }}>
           <TextField
             label="Total fare (optional)"
             hint="The full Uber or Lyft price, before splitting. It adds up what riders save."
-            placeholder={ride.estTotalCostCents != null ? String(Math.round(ride.estTotalCostCents / 100)) : '48'}
+            placeholder={
+              ride.estTotalCostCents != null ? String(Math.round(ride.estTotalCostCents / 100)) : '48'
+            }
             keyboardType="decimal-pad"
             value={fare}
             onChangeText={setFare}
@@ -63,7 +69,7 @@ export function RideOutcomePrompt({ ride, eyebrow, onDismiss }: Props) {
           <Button variant="sky" block loading={record.isPending} onPress={saveYes}>
             Save answer
           </Button>
-        </>
+        </Animated.View>
       ) : (
         <View className="flex-row gap-space-2">
           <Button variant="secondary" className="flex-1" onPress={() => setAskFare(true)}>

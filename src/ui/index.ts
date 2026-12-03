@@ -20,6 +20,7 @@ export { Icon, type IconName } from './Icon';
 export { KeyboardScrollView } from './KeyboardScrollView';
 export { IconButton } from './IconButton';
 export { Menu } from './Menu';
+export { EASE_OUT, EASE_OUT_CSS, fadeIn, fadeOut, reflow } from './motion';
 export { Plane } from './Plane';
 export { RideCard } from './RideCard';
 export { RiderRow } from './RiderRow';

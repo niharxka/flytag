@@ -1,10 +1,12 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { Platform, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { useThemeMode } from '@/theme/useThemeMode';
 
 import { Icon } from './Icon';
+import { fadeIn, fadeOut } from './motion';
 import { PressableScale } from './PressableScale';
 
 type Props = {
@@ -93,17 +95,21 @@ export function DateTimeField({
         </View>
       </PressableScale>
       {open && Platform.OS === 'ios' && (
-        <DateTimePicker
-          value={start}
-          mode={mode}
-          display="spinner"
-          timeZoneName={timeZoneName}
-          minimumDate={minimumDate}
-          maximumDate={maximumDate}
-          minuteInterval={5}
-          themeVariant={theme}
-          onValueChange={(_e, picked) => onChange(picked)}
-        />
+        // The spinner is ~200pt tall: fading it in keeps it from slamming open. The fields below
+        // slide to make room on their own (the form gives them a layout transition).
+        <Animated.View entering={fadeIn(200)} exiting={fadeOut(120)}>
+          <DateTimePicker
+            value={start}
+            mode={mode}
+            display="spinner"
+            timeZoneName={timeZoneName}
+            minimumDate={minimumDate}
+            maximumDate={maximumDate}
+            minuteInterval={5}
+            themeVariant={theme}
+            onValueChange={(_e, picked) => onChange(picked)}
+          />
+        </Animated.View>
       )}
       {error && <Text className="pl-space-5 font-400 text-[13px] leading-[16px] text-danger">{error}</Text>}
     </View>
