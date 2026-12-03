@@ -11,7 +11,8 @@ import { useThemeColors, useThemeMode } from '@/theme/useThemeMode';
 type Props = {
   label: string;
   value: Date | null;
-  onChange: (value: Date) => void;
+  /** null when the field is cleared (web only: the browser's Clear / Reset). */
+  onChange: (value: Date | null) => void;
   mode: 'date' | 'time';
   format: (value: Date) => string;
   timeZoneName?: string;
@@ -45,7 +46,12 @@ export function DateTimeField({
   const toInput = (d: Date) => formatInTimeZone(d, tz, pattern);
 
   const handle = (raw: string) => {
-    if (!raw) return;
+    // The browser's Clear / Reset sends an empty string. Pass that on as "no value", or the field
+    // (which always shows what the form holds) snaps straight back to the old date.
+    if (!raw) {
+      onChange(null);
+      return;
+    }
     // Hand back an instant whose wall-clock day (or time) in `tz` is what was picked. Noon for
     // dates, so no time zone shift can roll it into another day.
     const day = mode === 'date' ? raw : formatInTimeZone(value ?? new Date(), tz, 'yyyy-MM-dd');

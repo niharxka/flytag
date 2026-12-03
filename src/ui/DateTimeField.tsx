@@ -13,7 +13,8 @@ type Props = {
   label: string;
   /** null = nothing picked yet: the field shows a --/--/---- style placeholder. */
   value: Date | null;
-  onChange: (value: Date) => void;
+  /** null when the field is cleared. Only the web version can clear; same type so both files match. */
+  onChange: (value: Date | null) => void;
   mode: 'date' | 'time';
   /** How the value reads in the field, e.g. "Tue 3/18" or "11:00 AM". */
   format: (value: Date) => string;

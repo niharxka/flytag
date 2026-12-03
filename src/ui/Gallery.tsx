@@ -83,7 +83,8 @@ export function Gallery() {
   const [seats, setSeats] = useState(4);
   const [message, setMessage] = useState('');
   const [code, setCode] = useState('418');
-  const [when, setWhen] = useState(() => new Date());
+  // Date | null: the date field can be cleared on web.
+  const [when, setWhen] = useState<Date | null>(() => new Date());
   const [replayKey, setReplayKey] = useState(0);
 
   return (
