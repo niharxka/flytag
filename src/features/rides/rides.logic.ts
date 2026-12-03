@@ -75,3 +75,26 @@ export function fareShareDollars(estTotalCostCents: number | null, seatsTaken: n
   if (estTotalCostCents == null) return null;
   return Math.ceil(estTotalCostCents / Math.max(seatsTaken, 1) / 100);
 }
+
+/**
+ * The Fare block on a ride page (§9.6). Someone deciding whether to join cares what *they*
+ * would pay, so non-members see the split with themselves added ("$24 each if you join");
+ * people already in see their current share. A full ride can't be joined, so it shows the
+ * current split to everyone. Null when there's no estimate.
+ */
+export function fareSummary(ride: {
+  estTotalCostCents: number | null;
+  seatsTaken: number;
+  seatsMax: number;
+  isMember: boolean;
+}): { value: string; sub: string } | null {
+  if (ride.estTotalCostCents == null) return null;
+  const full = ride.seatsTaken >= ride.seatsMax;
+  const joining = !ride.isMember && !full;
+  const share = fareShareDollars(ride.estTotalCostCents, ride.seatsTaken + (joining ? 1 : 0))!;
+  const total = Math.round(ride.estTotalCostCents / 100);
+  return {
+    value: joining ? `$${share} each if you join` : `About $${share} each`,
+    sub: full ? `~$${total} total, split ${ride.seatsTaken} ways.` : `~$${total} total. Drops lower as people join.`,
+  };
+}

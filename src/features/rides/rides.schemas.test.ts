@@ -1,33 +1,46 @@
 import { postRideSchema } from './rides.schemas';
 
 const inTwoHours = () => new Date(Date.now() + 2 * 60 * 60 * 1000);
+// The form fills day and time separately; passing the same instant for both is one moment.
+const at = (d: Date) => ({ day: d, time: d });
 const base = () => ({
   direction: 'to_airport' as const,
-  departAt: inTwoHours(),
+  ...at(inTwoHours()),
   seatsMax: 4,
-  meetSpot: '',
+  meetSpot: 'Sixth market',
   notes: '',
-  estTotalCostCents: '',
+  estTotalCostCents: '48',
 });
 
+const messages = (input: unknown) =>
+  postRideSchema.safeParse(input).error?.issues.map((i) => i.message) ?? [];
+
 describe('postRideSchema', () => {
-  it('accepts a normal ride and drops blank optionals', () => {
+  it('accepts a complete ride and drops blank notes', () => {
     const r = postRideSchema.parse(base());
-    expect(r.meetSpot).toBeUndefined();
-    expect(r.estTotalCostCents).toBeUndefined();
+    expect(r.notes).toBeUndefined();
+    expect(r.departAt).toBeInstanceOf(Date);
+  });
+  it('starts empty: date and time are each required, and both errors show together', () => {
+    expect(messages({ ...base(), day: null, time: null })).toEqual(
+      expect.arrayContaining(['Pick a date.', 'Pick a time.']),
+    );
+  });
+  it('requires a meet spot and a fare, but not notes', () => {
+    expect(messages({ ...base(), meetSpot: '  ', estTotalCostCents: '' })).toEqual(
+      expect.arrayContaining(['Add a meet spot.', 'Add an estimated fare.']),
+    );
   });
   it('rejects a time in the past or under 30 minutes out', () => {
-    expect(postRideSchema.safeParse({ ...base(), departAt: new Date(Date.now() - 60_000) }).success).toBe(
+    expect(postRideSchema.safeParse({ ...base(), ...at(new Date(Date.now() - 60_000)) }).success).toBe(false);
+    expect(postRideSchema.safeParse({ ...base(), ...at(new Date(Date.now() + 10 * 60_000)) }).success).toBe(
       false,
     );
-    expect(
-      postRideSchema.safeParse({ ...base(), departAt: new Date(Date.now() + 10 * 60_000) }).success,
-    ).toBe(false);
   });
   it('rejects more than 90 days out', () => {
-    expect(
-      postRideSchema.safeParse({ ...base(), departAt: new Date(Date.now() + 91 * 86_400_000) }).success,
-    ).toBe(false);
+    expect(postRideSchema.safeParse({ ...base(), ...at(new Date(Date.now() + 91 * 86_400_000)) }).success).toBe(
+      false,
+    );
   });
   it('keeps seats between 2 and 6', () => {
     expect(postRideSchema.safeParse({ ...base(), seatsMax: 1 }).success).toBe(false);

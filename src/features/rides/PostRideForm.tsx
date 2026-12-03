@@ -6,14 +6,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Platform, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  defaultDepartAt,
-  formatRideDate,
-  formatRideTime,
-  RIDE_TZ,
-  withRideDay,
-  withRideTime,
-} from '@/lib/dates';
+import { formatRideDate, formatRideTime, RIDE_TZ, withRideTime } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import { spacing } from '@/theme/tokens';
 import {
@@ -54,7 +47,8 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
     defaultValues: ride
       ? {
           direction: ride.direction,
-          departAt: new Date(ride.departAt),
+          day: new Date(ride.departAt),
+          time: new Date(ride.departAt),
           seatsMax: ride.seatsMax,
           meetSpot: ride.meetSpot ?? '',
           notes: ride.notes ?? '',
@@ -62,7 +56,9 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
         }
       : {
           direction: startDirection,
-          departAt: defaultDepartAt(),
+          // Empty on purpose: a pre-filled "today, an hour from now" got posted by accident.
+          day: null,
+          time: null,
           seatsMax: 4,
           meetSpot: '',
           notes: '',
@@ -70,9 +66,11 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
         },
   });
   const direction = useWatch({ control, name: 'direction' });
-  const departAt = useWatch({ control, name: 'departAt' });
-  // Suggesting other rides only makes sense while posting a new one.
-  const nearby = useNearbyRides(direction, departAt, !editing);
+  const day = useWatch({ control, name: 'day' });
+  const time = useWatch({ control, name: 'time' });
+  const departAt = day && time ? withRideTime(day, time) : null;
+  // Suggesting other rides only makes sense while posting a new one, once there's a time.
+  const nearby = useNearbyRides(direction, departAt ?? new Date(), !editing && departAt !== null);
 
   const onSubmit = handleSubmit((input) =>
     editing
@@ -119,29 +117,34 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
 
       <Controller
         control={control}
-        name="departAt"
+        name="day"
         render={({ field }) => (
-          <>
-            <DateTimeField
-              label="Date"
-              mode="date"
-              value={field.value}
-              onChange={(day) => field.onChange(withRideDay(field.value, day))}
-              format={formatRideDate}
-              timeZoneName={RIDE_TZ}
-              minimumDate={now}
-              maximumDate={new Date(now.getTime() + 90 * DAY_MS)}
-            />
-            <DateTimeField
-              label={direction === 'to_airport' ? 'Leave campus at' : 'Meet at SAN at'}
-              mode="time"
-              value={field.value}
-              onChange={(time) => field.onChange(withRideTime(field.value, time))}
-              format={formatRideTime}
-              timeZoneName={RIDE_TZ}
-              error={formState.errors.departAt?.message}
-            />
-          </>
+          <DateTimeField
+            label="Date"
+            mode="date"
+            value={field.value}
+            onChange={field.onChange}
+            format={formatRideDate}
+            timeZoneName={RIDE_TZ}
+            minimumDate={now}
+            maximumDate={new Date(now.getTime() + 90 * DAY_MS)}
+            error={formState.errors.day?.message}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="time"
+        render={({ field }) => (
+          <DateTimeField
+            label={direction === 'to_airport' ? 'Leave campus at' : 'Meet at SAN at'}
+            mode="time"
+            value={field.value}
+            onChange={field.onChange}
+            format={formatRideTime}
+            timeZoneName={RIDE_TZ}
+            error={formState.errors.time?.message}
+          />
         )}
       />
 
@@ -175,7 +178,7 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
           {nearby.data.map((ride) => (
             <RideCard
               key={ride.id}
-              date={formatRideDate(ride.departAt)}
+              date={`${formatRideDate(ride.departAt)} · Meet at`}
               time={formatRideTime(ride.departAt)}
               seatsTaken={ride.seatsTaken}
               seatsMax={ride.seatsMax}
@@ -198,6 +201,7 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
             error={formState.errors.estTotalCostCents?.message}
             value={field.value}
             onChangeText={field.onChange}
+            onBlur={field.onBlur}
             keyboardType="decimal-pad"
           />
         )}
@@ -208,10 +212,12 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
         render={({ field }) => (
           <TextField
             label="Meet spot"
-            placeholder={direction === 'to_airport' ? 'Sixth market' : 'Terminal 2 baggage claim'}
+            placeholder="Suggest a location"
+            hint={direction === 'to_airport' ? 'e.g. Sixth market' : 'e.g. Terminal 2 baggage claim'}
             error={formState.errors.meetSpot?.message}
             value={field.value}
             onChangeText={field.onChange}
+            onBlur={field.onBlur}
             maxLength={80}
             returnKeyType="done"
           />
@@ -222,7 +228,7 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
         name="notes"
         render={({ field }) => (
           <TextField
-            label="Notes"
+            label="Notes (optional)"
             placeholder="Luggage, flight number, anything riders should know"
             error={formState.errors.notes?.message}
             value={field.value}
@@ -232,6 +238,12 @@ export function PostRideForm({ ride }: { ride?: Ride }) {
           />
         )}
       />
+
+      {!editing && (
+        <Text className="type-body-sm text-ink-muted">
+          Your phone number will be shared with riders who join your ride, so you can find each other.
+        </Text>
+      )}
 
       {saving.error && (
         <Text className="type-body-sm text-danger" accessibilityRole="alert">

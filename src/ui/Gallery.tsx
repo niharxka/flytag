@@ -185,6 +185,14 @@ export function Gallery() {
 
           <Section title="DateTimeField">
             <DateTimeField
+              label="Date (empty)"
+              mode="date"
+              value={null}
+              onChange={setWhen}
+              format={formatRideDate}
+              timeZoneName={RIDE_TZ}
+            />
+            <DateTimeField
               label="Date"
               mode="date"
               value={when}
@@ -394,6 +402,18 @@ export function Gallery() {
                   Get started
                 </Button>
               </View>
+            </Phone>
+          </Section>
+
+          <Section title="AppHeader · two-line title">
+            <Phone>
+              <AppHeader
+                eyebrow="Tue 3/18 · Niharika, Sixth"
+                title="Meet at 11:00 AM"
+                titleLines={2}
+                onBack={() => {}}
+                trailing={null}
+              />
             </Phone>
           </Section>
 

@@ -9,7 +9,8 @@ import { PressableScale } from './PressableScale';
 
 type Props = {
   label: string;
-  value: Date;
+  /** null = nothing picked yet: the field shows a --/--/---- style placeholder. */
+  value: Date | null;
   onChange: (value: Date) => void;
   mode: 'date' | 'time';
   /** How the value reads in the field, e.g. "Tue 3/18" or "11:00 AM". */
@@ -21,9 +22,13 @@ type Props = {
   error?: string;
 };
 
+/** What an empty field shows, in the shape of the value to come. */
+export const DATE_TIME_PLACEHOLDER = { date: '--/--/----', time: '--:-- --' } as const;
+
 /**
  * A TextField-looking button that opens the native picker (§8.5). Android shows its system
- * dialog; iOS expands a spinner under the field (tap the field again to close it).
+ * dialog; iOS expands a spinner under the field (tap the field again to close it). An empty
+ * field opens on today / now.
  */
 export function DateTimeField({
   label,
@@ -38,12 +43,15 @@ export function DateTimeField({
 }: Props) {
   const { theme } = useThemeMode();
   const [open, setOpen] = useState(false);
-  const shown = format(value);
+  const shown = value ? format(value) : DATE_TIME_PLACEHOLDER[mode];
+  // The pickers need somewhere to start. Never earlier than the minimum, or it'd open on a
+  // greyed-out day.
+  const start = value ?? (minimumDate && minimumDate > new Date() ? minimumDate : new Date());
 
   const onPress = () => {
     if (Platform.OS === 'android') {
       DateTimePickerAndroid.open({
-        value,
+        value: start,
         mode,
         timeZoneName,
         minimumDate,
@@ -52,6 +60,9 @@ export function DateTimeField({
         onValueChange: (_e, picked) => onChange(picked),
       });
     } else {
+      // The iOS spinner only reports a change when it's turned, so opening an empty field fills
+      // in what it shows; otherwise accepting the first option would leave the field blank.
+      if (!open && !value) onChange(start);
       setOpen((o) => !o);
     }
   };
@@ -64,20 +75,20 @@ export function DateTimeField({
       <PressableScale
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={`${label}, ${shown}`}
+        accessibilityLabel={`${label}, ${value ? shown : 'not set'}`}
         accessibilityHint={error ?? `Opens the ${mode} picker`}
         accessibilityState={{ expanded: Platform.OS === 'ios' ? open : undefined }}
       >
         <View
           className={`h-control-md flex-row items-center justify-between rounded-pill border-[1.5px] bg-surface px-space-5 ${border}`}
         >
-          <Text className="type-body text-ink">{shown}</Text>
+          <Text className={`type-body ${value ? 'text-ink' : 'text-ink-muted'}`}>{shown}</Text>
           {mode === 'time' && <Icon name="clock" size={20} className="text-ink-muted" />}
         </View>
       </PressableScale>
       {open && Platform.OS === 'ios' && (
         <DateTimePicker
-          value={value}
+          value={start}
           mode={mode}
           display="spinner"
           timeZoneName={timeZoneName}

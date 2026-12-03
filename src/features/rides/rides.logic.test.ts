@@ -1,5 +1,5 @@
 import type { Ride } from './rides.api';
-import { fareShareDollars, formatSeats, groupRidesByDay, rideTimeline } from './rides.logic';
+import { fareShareDollars, fareSummary, formatSeats, groupRidesByDay, rideTimeline } from './rides.logic';
 
 const ride = (id: string, departAt: string): Ride => ({
   id,
@@ -112,5 +112,28 @@ describe('fareShareDollars', () => {
   it('is the whole fare for one rider, and null with no estimate', () => {
     expect(fareShareDollars(4800, 1)).toBe(48);
     expect(fareShareDollars(null, 2)).toBeNull();
+  });
+});
+
+describe('fareSummary', () => {
+  const r = { estTotalCostCents: 5000, seatsTaken: 1, seatsMax: 4, isMember: false };
+  it('shows a would-be rider their share with them in it', () => {
+    expect(fareSummary(r)).toEqual({
+      value: '$25 each if you join',
+      sub: '~$50 total. Drops lower as people join.',
+    });
+  });
+  it('shows people already in their current share', () => {
+    expect(fareSummary({ ...r, isMember: true })?.value).toBe('About $50 each');
+    expect(fareSummary({ ...r, seatsTaken: 2, isMember: true })?.value).toBe('About $25 each');
+  });
+  it('a full ride shows the final split, with no "if you join"', () => {
+    expect(fareSummary({ ...r, seatsTaken: 4 })).toEqual({
+      value: 'About $13 each',
+      sub: '~$50 total, split 4 ways.',
+    });
+  });
+  it('is null without an estimate', () => {
+    expect(fareSummary({ ...r, estTotalCostCents: null })).toBeNull();
   });
 });

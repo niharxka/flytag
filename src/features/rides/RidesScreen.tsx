@@ -41,8 +41,10 @@ export function RidesScreen() {
     <Backdrop>
       <SafeAreaView className="flex-1" edges={['top']}>
         <AppHeader
-          eyebrow={direction === 'to_airport' ? 'Rides from campus' : 'Rides to campus'}
-          title="UCSD"
+          // The direction is what changes when you flip the toggle, so it's the big word.
+          eyebrow="UCSD"
+          title={direction === 'to_airport' ? 'Rides from campus' : 'Rides to campus'}
+          titleLines={2}
           trailing={
             <View className="flex-row items-center gap-space-2">
               {/* The icon shows where the tap takes you: moon → dark, sun → light. */}

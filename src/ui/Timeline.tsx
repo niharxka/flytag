@@ -4,35 +4,53 @@ export type StepState = 'done' | 'current' | 'next';
 
 type Props = { steps: { label: string; state?: StepState }[]; label?: string };
 
-const PILL: Record<StepState, string> = {
-  done: 'bg-sky',
-  current: 'bg-inverse',
-  next: 'bg-glass border-[1.5px] border-line-strong',
+// Dots, not pills: pills read as buttons people tried to tap. Sizes are the dot's own geometry.
+const DOT: Record<StepState, string> = {
+  done: 'h-[12px] w-[12px] bg-sky-deep',
+  // A ring around a filled centre: "you are here", without looking pressable.
+  current: 'h-[18px] w-[18px] border-[4px] border-sky bg-sky-deep',
+  next: 'h-[12px] w-[12px] border-[2px] border-line-strong bg-surface',
 };
-const INK: Record<StepState, string> = { done: 'text-on-sky', current: 'text-on-inverse', next: 'text-ink' };
+const LABEL: Record<StepState, string> = {
+  done: 'text-ink',
+  current: 'font-700 text-ink',
+  next: 'text-ink-muted',
+};
 const SPOKEN: Record<StepState, string> = { done: 'done', current: 'current step', next: 'not yet' };
 
+const reached = (s?: StepState) => s === 'done' || s === 'current';
+
 /**
- * Ride progress as a row of equal-width pills: done = sky, current = inverse, next = outlined.
- * Equal widths keep the steps evenly spaced whatever the words are. The brand artifact joined
- * 3 pills with dashed lines; with 4 steps on a phone those lines shrank to stray dots, so the
- * colour sequence alone carries the progression.
+ * Ride progress as a line with dots: filled = done, ringed = now, hollow = still to come. The
+ * line between two dots fills in once the later step is reached. Each step takes an equal
+ * share of the width, so the dots stay evenly spaced whatever the words are.
  */
 export function Timeline({ steps, label = 'Ride progress' }: Props) {
   return (
-    <View className="flex-row gap-space-2" accessibilityLabel={label} accessibilityRole="summary">
-      {steps.map((s) => {
+    <View className="flex-row" accessibilityLabel={label} accessibilityRole="summary">
+      {steps.map((s, i) => {
         const state = s.state ?? 'next';
+        const first = i === 0;
+        const last = i === steps.length - 1;
         return (
           <View
             key={s.label}
-            className={`h-[32px] flex-1 items-center justify-center rounded-pill px-space-2 ${PILL[state]}`}
+            className="flex-1 items-center gap-space-2"
             accessible
             accessibilityLabel={`${s.label}, ${SPOKEN[state]}`}
           >
-            {/* Shrinks a little instead of cutting off ("At campus", large accessibility text). */}
+            {/* Two half-lines meet at each dot; the outer halves of the ends are left clear. */}
+            <View className="h-[18px] flex-row items-center self-stretch">
+              <View
+                className={`h-[2px] flex-1 ${first ? '' : reached(state) ? 'bg-sky-deep' : 'bg-line-strong'}`}
+              />
+              <View className={`rounded-pill ${DOT[state]}`} />
+              <View
+                className={`h-[2px] flex-1 ${last ? '' : reached(steps[i + 1]?.state) ? 'bg-sky-deep' : 'bg-line-strong'}`}
+              />
+            </View>
             <Text
-              className={`font-700 text-[14px] leading-[20px] ${INK[state]}`}
+              className={`type-body-sm text-center ${LABEL[state]}`}
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.75}

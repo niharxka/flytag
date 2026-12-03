@@ -21,13 +21,13 @@ Each feature lists behaviour, states, and acceptance criteria (AC). "Empty / loa
 - **AC:** non-UCSD email can't create an account even by calling the API directly; returning user signs in with just their email; an existing user who uses Sign up still gets a code and keeps their name.
 
 ### 9.3 Onboarding (02c)
-- Home college (required), intent tag (optional: Networking / FlyPal / none), phone + "Share with my co-riders" toggle (optional, off by default), "How did you hear about FlyTag?" (optional, tap again to clear; saved with the web link's `utm_source` to `profile_private`, §14). Sets `onboarded_at`.
-- **AC:** a signed-in user can't reach `(app)` routes until onboarded (guests can, read-only); skipping phone leaves call buttons disabled for others with the accessible reason.
+- Home college (required), phone (required; hint "Only shared with people in an active ride with you"), "How did you hear about FlyTag?" (optional, tap again to clear; saved with the web link's `utm_source` to `profile_private`, §14). Sets `onboarded_at`.
+- **AC:** a signed-in user can't reach `(app)` routes until onboarded (guests can, read-only); onboarding can't finish without a valid phone. **Decided 2026-12-02:** no share switch (numbers always reach co-riders in an active ride, never anyone else; `always_share_phone` migration) and rider tags (Networking / FlyPal) are removed from the app for now (the `intent` columns stay, unused).
 
 ### 9.4 Rides list (03)
-- Header: eyebrow "Rides from campus" / "Rides to campus", title "UCSD", avatar → Profile.
+- Header: eyebrow "UCSD", title "Rides from campus" / "Rides to campus" (wraps to two lines on narrow screens), avatar → Profile.
 - SegmentedControl: "To airport" (plane-depart) / "To campus" (plane-land); selection persists across sessions.
-- RideCard: `Tue 3/18 · 11:00 AM`, AvatarStack, `3 of 4 seats open` (seats left) or `Full` (go tag). Rides I'm in use `highlight`. Sorted soonest first; rides that departed > 15 min ago hidden.
+- RideCard: label `Tue 3/18 · Meet at` over `11:00 AM` (the meet time, not a flight time), AvatarStack, `3 of 4 seats open` (seats left) or `Full` (go tag). Rides I'm in use `highlight`. Sorted soonest first; rides that departed > 15 min ago hidden.
 - Sticky day separators **[DECIDE]** (helpful once there are many rides).
 - FAB "Post a ride" → sheet. Pull to refresh, infinite scroll.
 - Empty: ContentCard "No rides yet for this direction" + "Post a ride".
@@ -35,20 +35,22 @@ Each feature lists behaviour, states, and acceptance criteria (AC). "Empty / loa
 - **AC:** list is one network request per page; full rides remain visible; blocked hosts' rides never appear; a guest never receives a name.
 
 ### 9.5 Post a ride (04)
-- Form sheet: Date, "Leave campus at" (to_airport) / "Meet at SAN at" (to_campus), Max riders stepper (2–6, default 4), optional estimated fare, meet spot and notes, all shown up front (no collapsed section).
+- Form sheet: Date, "Leave campus at" (to_airport) / "Meet at SAN at" (to_campus), Max riders stepper (2–6, default 4), estimated fare, meet spot (placeholder "Suggest a location") and notes (optional), all shown up front (no collapsed section).
+- Date and time start empty (`--/--/----`, `--:-- --`); max riders keeps its default. Every field except notes is required, each with its own error ("Pick a date.", "Pick a time.", "Add a meet spot.", "Add an estimated fare.").
+- Above the buttons: "Your phone number will be shared with riders who join your ride, so you can find each other." (new rides only).
 - Primary "Post ride", ghost "Cancel". Loading state on submit; on success navigate to the new ride.
 - **AC:** can't post a time in the past; poster is automatically the host and counted in seats; double-tap doesn't create two rides (disable while pending + idempotent client request id; **decided Phase 3:** both).
 
 ### 9.6 Ride detail (05)
-- Header eyebrow `Tue 3/18 · Niharika, Sixth`, title `11:00 AM`, back button.
-- Timeline (derived in `features/rides/rides.logic.ts`):
+- Header eyebrow `Tue 3/18 · Niharika, Sixth`, title `Meet at 11:00 AM` (up to two lines), back button.
+- Timeline (derived in `features/rides/rides.logic.ts`), drawn as a line with dots and labels underneath (filled = done, ringed = now, hollow = to come), in a glass card; nothing about it looks tappable:
   - **Posted**: done always.
   - **Matching**: current while seats_taken < 2; done once ≥ 2.
   - **Meet**: current from 30 min before `depart_at` until `depart_at`.
   - **At SAN** (to_airport) / **At campus** (to_campus): current after `depart_at`, done after +3 h.
   - (The artifact shows 3 steps, its README lists 4 **[DECIDE]**; logic supports both.)
-- Riders panel: section label `Riders · 2 of 4`, RiderRows (avatar, name, college, intent tag, call button live only if phone shared). Tap row → rider profile.
-- Per-person fare: if `est_total_cost_cents` set, show "About $X each" based on current seats_taken (or seats_max — **[DECIDE]**).
+- Riders panel: section label `Riders · 2 of 4`, RiderRows (avatar, name, college, call button live only if phone shared). Tap row → rider profile.
+- Fare (`fareSummary` in `rides.logic.ts`): someone who could join sees "$X each if you join" (total ÷ (riders + 1)); people in the ride, and everyone on a full ride, see "About $X each" (total ÷ riders). Below: "~$50 total. Drops lower as people join." or, when full, "~$50 total, split 4 ways." 
 - After departure, for members of a shared ride (≥ 2 riders): "Did you ride together?" → "Yes, we did" asks for the optional total fare, "No" saves at once (`record_ride_outcome`, §14). Once answered, one muted line repeats the answer. The Rides tab shows the same prompt as a card for the latest unanswered ride that left 1 h–14 days ago; "Not now" hides it until the app is next opened.
 - Actions: not member → sky "Join ride" (disabled "Ride full" when full). Member → "Leave ride" (ghost, confirm sheet). Host → overflow menu: Edit ride, Cancel ride.
 - Chat panel: visible to members only; non-members see "Join to chat with riders". Newest at bottom, grouped bubbles, system messages centered in `ink-muted`.

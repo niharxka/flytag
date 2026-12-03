@@ -71,7 +71,8 @@ export function RideList({ direction, onPostRide, bottomInset }: Props) {
       renderItem={({ item }) => (
         <View className="px-space-4 pb-space-3">
           <RideCard
-            date={formatRideDate(item.departAt)}
+            // The time is when riders meet, not a flight time (§9.4).
+            date={`${formatRideDate(item.departAt)} · Meet at`}
             time={formatRideTime(item.departAt)}
             seatsTaken={item.seatsTaken}
             seatsMax={item.seatsMax}

@@ -3,8 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useIsGuest, useRequireSignIn, useSession } from '@/features/auth';
-import { useMyProfile } from '@/features/profile';
+import { useIsGuest, useRequireSignIn } from '@/features/auth';
 import { confirmAction } from '@/lib/confirm';
 import { formatRideDate, formatRideTime } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
@@ -16,17 +15,15 @@ import {
   EmptyState,
   GlassView,
   IconButton,
-  SegmentedControl,
   Timeline,
 } from '@/ui';
 
-import type { Ride, RiderIntent } from './rides.api';
+import type { Ride } from './rides.api';
 import { RidersPanel } from './RidersPanel';
 import { RideOutcomePrompt } from './RideOutcomePrompt';
 import { useCancelRide, useJoinRide, useLeaveRide, useMyRideOutcome, useRide } from './rides.hooks';
-import { fareShareDollars, formatSeats, rideTimeline } from './rides.logic';
+import { fareSummary, formatSeats, rideTimeline } from './rides.logic';
 
-const TAG_CHOICES: (RiderIntent | null)[] = [null, 'networking', 'flypal'];
 
 function Detail({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -82,17 +79,11 @@ export function RideDetail({ rideId, renderChat }: { rideId: string; renderChat?
 }
 
 function Loaded({ ride: r, back, renderChat }: { ride: Ride; back: () => void; renderChat?: ChatSlot }) {
-  const { session } = useSession();
   const guest = useIsGuest();
   const requireSignIn = useRequireSignIn();
-  const me = useMyProfile(session?.user.id);
   const join = useJoinRide(r.id);
   const leave = useLeaveRide(r.id);
   const cancel = useCancelRide(r.id);
-  // Tag for this ride, starting from the profile's (decision for §15 #7).
-  const [tag, setTag] = useState<RiderIntent | null | undefined>(undefined);
-  const chosenTag = tag === undefined ? (me.data?.intent ?? null) : tag;
-
   // Read the clock once per visit (render must be pure); reopening the ride updates it.
   const [openedAt] = useState(() => Date.now());
   const departed = new Date(r.departAt).getTime() <= openedAt;
@@ -101,7 +92,7 @@ function Loaded({ ride: r, back, renderChat }: { ride: Ride; back: () => void; r
   // Ask "Did you ride together?" once a shared ride you were in has left.
   const askOutcome = departed && r.isMember && !r.cancelled && r.seatsTaken >= 2 && !guest;
   const outcome = useMyRideOutcome(r.id, askOutcome);
-  const share = fareShareDollars(r.estTotalCostCents, r.seatsTaken);
+  const fare = fareSummary(r);
   const eyebrow = [formatRideDate(r.departAt), [r.hostName, r.hostHome].filter(Boolean).join(', ')]
     .filter(Boolean)
     .join(' · ');
@@ -134,7 +125,10 @@ function Loaded({ ride: r, back, renderChat }: { ride: Ride; back: () => void; r
         <ScrollView contentContainerClassName="pb-space-7">
           <AppHeader
             eyebrow={eyebrow}
-            title={formatRideTime(r.departAt)}
+            // The time riders gather at the meet spot, not a flight time; spelled out so nobody
+            // confuses the two. Two lines so it never gets cut off on a narrow phone.
+            title={`Meet at ${formatRideTime(r.departAt)}`}
+            titleLines={2}
             onBack={back}
             trailing={
               r.isHost && open ? (
@@ -156,22 +150,16 @@ function Loaded({ ride: r, back, renderChat }: { ride: Ride; back: () => void; r
                 This ride was cancelled.
               </Text>
             )}
-            <Timeline steps={rideTimeline(r)} />
+            <GlassView className="rounded-lg px-space-2 py-space-4">
+              <Timeline steps={rideTimeline(r)} />
+            </GlassView>
 
             {guest ? <GuestRiders ride={r} /> : <RidersPanel ride={r} />}
 
-            {(r.meetSpot || share != null || r.notes) && (
+            {(r.meetSpot || fare || r.notes) && (
               <GlassView className="gap-space-4 rounded-lg p-space-5">
                 {r.meetSpot && <Detail label="Meet spot" value={r.meetSpot} />}
-                {share != null && (
-                  <Detail
-                    label="Fare"
-                    value={`About $${share} each`}
-                    sub={`$${Math.round(r.estTotalCostCents! / 100)} total, split between ${r.seatsTaken} ${
-                      r.seatsTaken === 1 ? 'rider' : 'riders'
-                    }. Drops as people join.`}
-                  />
-                )}
+                {fare && <Detail label="Fare" value={fare.value} sub={fare.sub} />}
                 {r.notes && <Detail label="Notes" value={r.notes} />}
               </GlassView>
             )}
@@ -197,17 +185,6 @@ function Loaded({ ride: r, back, renderChat }: { ride: Ride; back: () => void; r
 
             {open && !r.isMember && (
               <View className="gap-space-3">
-                {!full && !guest && (
-                  <View className="gap-space-2">
-                    <Text className="type-label px-space-1 text-ink-muted">Your tag for this ride</Text>
-                    <SegmentedControl
-                      label="Your tag for this ride"
-                      options={['None', 'Networking', 'FlyPal']}
-                      value={TAG_CHOICES.indexOf(chosenTag)}
-                      onChange={(i) => setTag(TAG_CHOICES[i])}
-                    />
-                  </View>
-                )}
                 <Button
                   variant="sky"
                   size="lg"
@@ -215,7 +192,7 @@ function Loaded({ ride: r, back, renderChat }: { ride: Ride; back: () => void; r
                   icon={full ? 'lock' : 'plus'}
                   disabled={full}
                   loading={join.isPending}
-                  onPress={() => requireSignIn(() => join.mutate(chosenTag))}
+                  onPress={() => requireSignIn(() => join.mutate())}
                   accessibilityHint={full ? 'This ride has no seats left' : undefined}
                 >
                   {full ? 'Ride full' : guest ? 'Sign in to join' : 'Join ride'}

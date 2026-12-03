@@ -17,6 +17,11 @@ type Props = {
   onProfile?: () => void;
   /** More room above and left of the title, for tab screens whose content doesn't need to line up with it. */
   inset?: boolean;
+  /**
+   * Lines the title may wrap to. 1 (default) shrinks a long title on phones; on the web, where
+   * text can't shrink to fit, use 2 for titles like "Meet at 11:00 AM".
+   */
+  titleLines?: number;
 };
 
 /** Screen header: eyebrow + title-xl on the left, the user's avatar (or a custom action) on the right. */
@@ -29,6 +34,7 @@ export function AppHeader({
   userPhoto,
   onProfile,
   inset = false,
+  titleLines = 1,
 }: Props) {
   return (
     <View
@@ -44,8 +50,8 @@ export function AppHeader({
             className="type-title-xl text-ink"
             accessibilityRole="header"
             maxFontSizeMultiplier={1.2}
-            numberOfLines={1}
-            adjustsFontSizeToFit
+            numberOfLines={titleLines}
+            adjustsFontSizeToFit={titleLines === 1}
           >
             {title}
           </Text>

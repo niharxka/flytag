@@ -9,7 +9,7 @@ import { useThemeColors, useThemeMode } from '@/theme/useThemeMode';
 
 type Props = {
   label: string;
-  value: Date;
+  value: Date | null;
   onChange: (value: Date) => void;
   mode: 'date' | 'time';
   format: (value: Date) => string;
@@ -20,6 +20,8 @@ type Props = {
 };
 
 const LOCAL_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+// Same as DATE_TIME_PLACEHOLDER in the native file (imported files differ per platform).
+const PLACEHOLDER = { date: '--/--/----', time: '--:-- --' } as const;
 
 export function DateTimeField({
   label,
@@ -42,7 +44,7 @@ export function DateTimeField({
     if (!raw) return;
     // Hand back an instant whose wall-clock day (or time) in `tz` is what was picked. Noon for
     // dates, so no time zone shift can roll it into another day.
-    const day = mode === 'date' ? raw : formatInTimeZone(value, tz, 'yyyy-MM-dd');
+    const day = mode === 'date' ? raw : formatInTimeZone(value ?? new Date(), tz, 'yyyy-MM-dd');
     const time = mode === 'date' ? '12:00' : raw;
     onChange(fromZonedTime(`${day}T${time}:00`, tz));
   };
@@ -50,28 +52,41 @@ export function DateTimeField({
   return (
     <View className="gap-[6px]">
       <Text className="type-body-sm font-600 text-ink">{label}</Text>
-      <input
-        type={mode}
-        aria-label={label}
-        aria-invalid={Boolean(error)}
-        value={toInput(value)}
-        min={mode === 'date' && minimumDate ? toInput(minimumDate) : undefined}
-        max={mode === 'date' && maximumDate ? toInput(maximumDate) : undefined}
-        step={mode === 'time' ? 300 : undefined}
-        onChange={(e) => handle(e.target.value)}
-        style={{
-          height: 48,
-          borderRadius: 999,
-          border: `1.5px solid ${error ? c.danger : c.lineStrong}`,
-          padding: '0 24px',
-          background: c.surface,
-          color: c.ink,
-          fontFamily: 'OpenSauceOne-Regular',
-          fontSize: 16,
-          // The browser's picker popup follows the app's theme, not the computer's.
-          colorScheme: theme,
-        }}
-      />
+      {/* Browsers draw an empty date/time input their own way (blank on iPhone Safari), so an
+          empty field gets our placeholder on top; taps go through it to the input. */}
+      <View>
+        <input
+          type={mode}
+          aria-label={label}
+          aria-invalid={Boolean(error)}
+          value={value ? toInput(value) : ''}
+          min={mode === 'date' && minimumDate ? toInput(minimumDate) : undefined}
+          max={mode === 'date' && maximumDate ? toInput(maximumDate) : undefined}
+          step={mode === 'time' ? 300 : undefined}
+          onChange={(e) => handle(e.target.value)}
+          style={{
+            height: 48,
+            borderRadius: 999,
+            border: `1.5px solid ${error ? c.danger : c.lineStrong}`,
+            padding: '0 24px',
+            background: c.surface,
+            color: c.ink,
+            fontFamily: 'OpenSauceOne-Regular',
+            fontSize: 16,
+            // The browser's picker popup follows the app's theme, not the computer's.
+            colorScheme: theme,
+            // Hide the browser's own empty-state text under our placeholder.
+            ...(value ? null : { color: 'transparent' }),
+            width: '100%',
+            boxSizing: 'border-box',
+          }}
+        />
+        {!value && (
+          <View pointerEvents="none" className="absolute inset-0 justify-center px-space-5">
+            <Text className="type-body text-ink-muted">{PLACEHOLDER[mode]}</Text>
+          </View>
+        )}
+      </View>
       {error && <Text className="pl-space-5 font-400 text-[13px] leading-[16px] text-danger">{error}</Text>}
     </View>
   );
