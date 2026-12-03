@@ -23,13 +23,21 @@ Sizes: S ≈ a few sessions, M ≈ a week of part-time work, L ≈ two-plus week
 
 ---
 
+### 13.1 Order of upcoming work (agreed 2026-12-03)
+
+1. **Tracking:** record the platform each signup came from (web / iOS / Android) and add one short link + QR code that logs the scan and sends iPhones to the App Store, Android to Google Play, and everything else to the website (see §14 Acquisition).
+2. **EAS build setup:** `eas.json`, app ID, icon and splash in `app.json`, development build replacing Expo Go (Phase 6 starts here). Sign up for the Apple and Google developer accounts early: verification and Google's closed-testing period for new accounts take weeks.
+3. **Push notifications** (Phase 6 as planned).
+4. **Store-required safety** (Phase 7): delete account, report and block users, privacy policy, reviewer login.
+5. **Schools** (§1.3), right before the second school.
+
 ## 14. Success metrics
 
 Read them in the Supabase SQL editor from the `analytics` schema views (definitions live there, once). Weeks and months are San Diego ones.
 
 - **North star:** completed rides per week: rides where a rider answered "Did you ride together?" with yes (`analytics.rides_weekly.completed`). "Matched" (≥ 2 riders at departure) stays as the upper bound; `matched_unanswered` shows how many matched rides nobody has answered yet.
 - **Money saved:** total fare (middle reported fare, else the host's estimate) × (riders − 1), summed over completed rides (`dollars_saved`). For marketing: "students saved $X".
-- **Acquisition:** signups by tagged link (`?utm_source=`, web only, first link wins) and by the optional onboarding answer (Instagram, WhatsApp, a friend, a flyer, a student org, somewhere else) (`analytics.signups_by_source`). Promote with tagged links: `https://ucsdflytag.vercel.app/?utm_source=instagram`.
+- **Acquisition:** signups by tagged link (`?utm_source=`, web only, first link wins) and by the optional onboarding answer (Instagram, WhatsApp, a friend, a flyer, a student org, somewhere else) (`analytics.signups_by_source`). Promote with tagged links: `https://ucsdflytag.vercel.app/?utm_source=instagram`. Planned (§13.1 step 1): the platform each signup came from, and one QR / short link per channel that counts scans before sending people to the right store or the website, so "web vs app" can be read per channel. Raw downloads per campaign come from App Store Connect and the Google Play Console.
 - **Visitors → signups:** Vercel Web Analytics (cookieless, web only, script tag in `public/index.html`; switch on in the Vercel project).
 - **Retention:** monthly active riders and month-by-month cohorts from `activity_days` (`analytics.monthly_active`, `analytics.retention_monthly`). Airport trips cluster around school breaks, so compare months and breaks, not weeks. Data starts 2026-11-20.
 - Activation: % of new users who post or join a ride within 7 days.
@@ -44,6 +52,7 @@ No third-party tracking SDKs in the app; the only outside tool is Vercel's cooki
 
 ## 15. Open questions **[DECIDE]**
 
+0. ~~Can students from different schools share a ride?~~ **Decided (2026-12-03):** no. Each school has its own FlyTag (§1.3).
 1. ~~Ride timeline: 3 steps or 4?~~ **Decided (Phase 4):** 4 steps, Posted → Matched → Meet → At SAN / At campus (`rideTimeline`).
 2. The PDF chat had "Location / Other" tabs; the artifact dropped them. Replace with a pinned `meet_spot` on the ride (current spec) or keep tabs?
 3. ~~Fare share: divide by current riders or by max seats?~~ **Decided (Phase 4):** current riders, rounded up to whole dollars (`fareShareDollars`).

@@ -5,6 +5,8 @@
   Do not add libraries that need a custom native build. If a task needs one, stop and tell me.
 - Never run `npx expo run:ios`, `npx expo run:android`, `npm run ios`, `npm run android`,
   or `npm audit fix --force`. Native builds happen in the cloud with `eas build` starting in Phase 6.
+- The web build (Vercel) and the phone apps ship from this one codebase and stay live side by
+  side; people use whichever they prefer. `*.web.tsx` files cover browser-only differences.
 - These constraints override anything in AGENTS.md.
 
 # FlyTag
@@ -53,6 +55,19 @@ Spec lives in `docs/spec/` split by topic. Start at `docs/spec/README.md` and re
 - Copy: sentence case, verb-first buttons ("Join ride"), dates `Tue 3/18 · 11:00 AM`, seats `3 of 4 seats open` (seats left, not taken; `Full` at 0). No emoji in UI.
 - Every interactive element gets `accessibilityLabel`/`accessibilityRole`; respect reduced motion.
 - New `ui/` components go in the `/dev/ui` gallery with all variants, in Mist and Charcoal.
+- Less emphasis, not more: uppercase `label` eyebrows sparingly, no decorative numbering (Menu rows
+  have none), no title that repeats what the tab bar or a control already says. Chats, Alerts and
+  Profile have no title header. No "* Required" line on forms: the asterisks are enough.
+- Empty states on tab screens are centred vertically in the space above the floating tab bar.
+- Destructive or leaving actions (Sign out) use Button `variant="danger"`. Button takes `style`
+  for layout, not `className` (className is silently ignored).
+- On Profile and Edit profile, where you live is called "Location", not "Home".
+- Motion: use `src/ui/motion.ts` (`EASE_OUT`, `fadeIn`, `fadeOut`, `reflow`). Content that appears
+  or disappears mid-screen fades; the views below it get `layout={reflow}` so they slide, not jump.
+  Exits faster than entrances. Nothing animates on high-frequency actions (switching direction
+  swaps the list instantly). Reduce Motion keeps fades and drops movement. Style Reanimated
+  `Animated.View` with `style`, not `className`. Using a new Reanimated API in code under test means
+  adding it to `jest.reanimated-mock.js`.
 
 ## Workflow
 - Use plan mode for migrations, RLS, auth, and anything touching more than one feature.
@@ -60,6 +75,23 @@ Spec lives in `docs/spec/` split by topic. Start at `docs/spec/README.md` and re
 - Before saying a task is done: `npm run typecheck && npm run lint && npm test` (+ `npm run db:test` if SQL changed).
 - Small commits, conventional messages (`feat(rides): add join_ride rpc`).
 - If the spec is ambiguous or marked [DECIDE], ask instead of guessing.
+- Look at UI changes at phone size (390×844) before shipping them: screenshot the local web build
+  in headless Chrome, signed in as a local test account. Code review alone misses clipped text
+  and uneven buttons.
+- When the owner wants to try a change before it goes live, build it on a branch and run it on
+  localhost (`npx expo start --web`); merge to master only after they say so.
+- Local stack: Docker Desktop must be running (`open -a Docker`, then `npm run db:start`). Sign in
+  locally with "Use an email code (dev)"; codes land in Mailpit (http://127.0.0.1:54324).
+- Push migrations to the live database (`supabase db push --linked`, dry run first) before the
+  app code that needs them. Rename reference rows in place (same id) so users keep their picks.
+- CI's `supabase/setup-cli` step sometimes fails with "rate limit exceeded": that's GitHub, not
+  the code. Re-run the failed job.
+
+## Multiple schools (coming after UCSD)
+- Each school gets its own FlyTag: students only ever see and share rides with their own school.
+  No cross-school rides, chats or profiles.
+- Don't add new UCSD-specific hard-coding (`@ucsd.edu`, college lists, SAN, `America/Los_Angeles`,
+  "UCSD" in copy). Put school-specific values in data or one config spot. Plan: spec §1.3.
 
 ## Learning mode (the owner must understand every line)
 - Explain the approach in plain language before writing any migration, RPC, new library, or new pattern; wait for approval.

@@ -23,7 +23,8 @@
 - Sentence case everywhere except uppercase `label` eyebrows. Buttons verb-first, 2–3 words ("Join ride", "Post a ride", "Let's go").
 - Formats: dates `Tue 3/18`, times `11:00 AM`, together `Tue 3/18 · 11:00 AM`, seats `3 of 4 seats open` (seats left, not taken; `Full` when none left).
 - No emoji in product UI. Icons come from the FlyTag set via `Icon`; standalone icons live in `IconButton` with a label.
-- Motion: press scales to 0.98, 150–200 ms ease; reduced motion removes movement.
+- Motion: press scales to 0.98, 150–200 ms ease. Appearing / disappearing content fades (`fadeIn` 220 ms, `fadeOut` 150 ms, strong ease-out `cubic-bezier(0.23, 1, 0.32, 1)`) and content below it slides into place (`reflow`, 220 ms); the segmented control's pill slides 200 ms. No motion on high-frequency actions. Reduced motion keeps fades and removes movement. All in `src/ui/motion.ts` (added 2026-12-02).
+- Emphasis (decided 2026-12-03): uppercase eyebrows sparingly, no decorative numbering, no titles that repeat the tab bar (Chats, Alerts, Profile have none), no "* Required" line (asterisks only). Empty states centre in the space above the tab bar. Sign out uses the `danger` Button (translucent `danger` fill, `danger` text and outline).
 
 ### 5.3 Porting notes (web artifact → React Native)
 

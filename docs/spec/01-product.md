@@ -10,6 +10,8 @@ FlyTag lets UC San Diego students coordinate shared rides to and from San Diego 
 
 **Guest browsing (decided 2026-11-19):** signed-out visitors can open every tab and every ride, but see only when, which way, how full and where to meet: no names, colleges, photos, notes or fare (meet spot made visible 2026-11-20), since anyone can install the app. Posting, joining, chatting and editing a profile open Welcome to sign in.
 
+**Platforms (decided 2026-12-03):** the web build on Vercel stays live after the iOS and Android apps launch. Same code, same accounts and data; people pick whichever they prefer. Marketing hands out an app QR code and a web link.
+
 ### 1.1 MVP scope (v1)
 
 | Area | In v1 | Not in v1 |
@@ -21,7 +23,7 @@ FlyTag lets UC San Diego students coordinate shared rides to and from San Diego 
 | Notifications | Push + in-app Alerts: someone joined, new message, ride changed/cancelled, 2-hour reminder | Email/SMS notifications |
 | Safety | Report user/message, block user, delete account | Moderation dashboard (use Supabase dashboard) |
 | Money | Optional estimated total fare → shown as per-person share | Payments, splitting via Venmo/Stripe |
-| Platform | iOS + Android phones, light (Mist) + dark (Charcoal) themes | Tablet layouts, web app |
+| Platform | iOS + Android phones and the web build, light (Mist) + dark (Charcoal) themes | Tablet layouts |
 
 ### 1.2 Screen inventory (from the Brand System's six screens + the PDF)
 
@@ -42,6 +44,10 @@ FlyTag lets UC San Diego students coordinate shared rides to and from San Diego 
 | — | Safety & reporting | `/(app)/settings/safety` | Blocked users, how reporting works, delete account |
 
 ---
+
+### 1.3 More schools (decided 2026-12-03)
+
+FlyTag expands to other schools after UCSD. **Each school has its own FlyTag:** students only see, join and chat about rides from their own school; no cross-school rides. Before the second school, school-specific values move into data (a `schools` table: email domain, name, time zone, airport(s)), and rides, profiles and colleges get scoped to a school. Today UCSD is hard-coded in the signup hook (`@ucsd.edu`), the `colleges` rows, `RIDE_TZ` (`America/Los_Angeles`), SAN, and copy. **[DECIDE before school 2]** one shared app with per-school data, or a separate deployment per school; and whether the airport is fixed per school or picked per ride.
 
 ## 16. Glossary
 

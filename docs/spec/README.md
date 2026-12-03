@@ -9,7 +9,7 @@ The spec is split so Claude Code (and you) read only what a task needs. Section 
 
 | File | Sections | Read it when… |
 |---|---|---|
-| `01-product.md` | §1 scope + screens, §16 glossary | starting a new screen or unsure what's in v1 |
+| `01-product.md` | §1 scope + screens + more schools (§1.3), §16 glossary | starting a new screen, unsure what's in v1, or touching anything school-specific |
 | `02-stack-decisions.md` | §2 stack, §3 architecture | adding a library or questioning a choice (rarely needed for coding) |
 | `03-structure.md` | §4 folders, file roles, imports, naming | creating any new file |
 | `04-design-system.md` | §5 tokens, brand rules, porting | touching `src/ui/`, `src/theme/`, or styling |
