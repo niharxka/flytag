@@ -405,12 +405,12 @@ export function Gallery() {
             </Phone>
           </Section>
 
-          <Section title="AppHeader · two-line title">
+          <Section title="AppHeader · stacked">
             <Phone>
               <AppHeader
                 eyebrow="Tue 3/18 · Niharika, Sixth"
-                title="Meet at 11:00 AM"
-                titleLines={2}
+                title="MEET AT 11:00 AM"
+                stacked
                 onBack={() => {}}
                 trailing={null}
               />

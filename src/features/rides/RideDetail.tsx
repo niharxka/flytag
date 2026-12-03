@@ -126,9 +126,9 @@ function Loaded({ ride: r, back, renderChat }: { ride: Ride; back: () => void; r
           <AppHeader
             eyebrow={eyebrow}
             // The time riders gather at the meet spot, not a flight time; spelled out so nobody
-            // confuses the two. Two lines so it never gets cut off on a narrow phone.
-            title={`Meet at ${formatRideTime(r.departAt)}`}
-            titleLines={2}
+            // confuses the two. Stacked: at full width it fits on one line.
+            title={`MEET AT ${formatRideTime(r.departAt)}`}
+            stacked
             onBack={back}
             trailing={
               r.isHost && open ? (
@@ -150,9 +150,10 @@ function Loaded({ ride: r, back, renderChat }: { ride: Ride; back: () => void; r
                 This ride was cancelled.
               </Text>
             )}
-            <GlassView className="rounded-lg px-space-2 py-space-4">
+            {/* Free-standing, not in a card: it's a progress line, not a panel to open. */}
+            <View className="py-space-2">
               <Timeline steps={rideTimeline(r)} />
-            </GlassView>
+            </View>
 
             {guest ? <GuestRiders ride={r} /> : <RidersPanel ride={r} />}
 

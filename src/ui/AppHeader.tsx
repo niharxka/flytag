@@ -6,7 +6,7 @@ import { IconButton } from './IconButton';
 
 type Props = {
   title: string;
-  /** Uppercase label above the title, e.g. "Rides from campus". */
+  /** Uppercase label above the title, e.g. "UCSD". */
   eyebrow?: string;
   /** Shows the round back button on the left. */
   onBack?: () => void;
@@ -18,13 +18,14 @@ type Props = {
   /** More room above and left of the title, for tab screens whose content doesn't need to line up with it. */
   inset?: boolean;
   /**
-   * Lines the title may wrap to. 1 (default) shrinks a long title on phones; on the web, where
-   * text can't shrink to fit, use 2 for titles like "Meet at 11:00 AM".
+   * Buttons on a row of their own, with the title underneath at full width (type-title).
+   * For long titles ("Rides from campus", "MEET AT 11:45 AM"): beside the buttons there's
+   * only ~230 px, so they'd be cut off or squeezed; full width fits them on one line.
    */
-  titleLines?: number;
+  stacked?: boolean;
 };
 
-/** Screen header: eyebrow + title-xl on the left, the user's avatar (or a custom action) on the right. */
+/** Screen header: eyebrow + title on the left, the user's avatar (or a custom action) on the right. */
 export function AppHeader({
   title,
   eyebrow,
@@ -34,34 +35,62 @@ export function AppHeader({
   userPhoto,
   onProfile,
   inset = false,
-  titleLines = 1,
+  stacked = false,
 }: Props) {
-  return (
-    <View
-      className={`flex-row items-end justify-between gap-space-4 pb-space-4 ${inset ? 'px-space-5 pt-space-6' : 'px-space-4 pt-space-5'}`}
-    >
-      <View className="min-w-0 flex-1 flex-row items-center gap-space-3">
-        {onBack && (
-          <IconButton icon="chevron-left" label="Go back" variant="glass" size="sm" onPress={onBack} />
-        )}
-        <View className="min-w-0 flex-1">
-          {eyebrow && <Text className="type-label mb-space-1 text-ink-muted">{eyebrow}</Text>}
+  const padding = inset ? 'px-space-5 pt-space-6' : 'px-space-4 pt-space-5';
+  const back = onBack && (
+    <IconButton icon="chevron-left" label="Go back" variant="glass" size="sm" onPress={onBack} />
+  );
+  const end =
+    trailing !== undefined ? (
+      trailing
+    ) : (
+      <Avatar name={userName} src={userPhoto} size={48} onPress={onProfile} buttonLabel="Open profile" />
+    );
+  const eyebrowText = eyebrow && <Text className="type-label mb-space-1 text-ink-muted">{eyebrow}</Text>;
+
+  if (stacked) {
+    return (
+      <View className={`gap-space-3 pb-space-4 ${padding}`}>
+        <View className="min-h-control-md flex-row items-center justify-between gap-space-4">
+          {/* With no back button the eyebrow takes the empty corner instead of sitting alone. */}
+          {back ?? eyebrowText ?? <View />}
+          {end}
+        </View>
+        <View>
+          {back && eyebrowText}
           <Text
-            className="type-title-xl text-ink"
+            className="type-title text-ink"
             accessibilityRole="header"
             maxFontSizeMultiplier={1.2}
-            numberOfLines={titleLines}
-            adjustsFontSizeToFit={titleLines === 1}
+            numberOfLines={1}
+            adjustsFontSizeToFit
           >
             {title}
           </Text>
         </View>
       </View>
-      {trailing !== undefined ? (
-        trailing
-      ) : (
-        <Avatar name={userName} src={userPhoto} size={48} onPress={onProfile} buttonLabel="Open profile" />
-      )}
+    );
+  }
+
+  return (
+    <View className={`flex-row items-end justify-between gap-space-4 pb-space-4 ${padding}`}>
+      <View className="min-w-0 flex-1 flex-row items-center gap-space-3">
+        {back}
+        <View className="min-w-0 flex-1">
+          {eyebrowText}
+          <Text
+            className="type-title-xl text-ink"
+            accessibilityRole="header"
+            maxFontSizeMultiplier={1.2}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {title}
+          </Text>
+        </View>
+      </View>
+      {end}
     </View>
   );
 }
